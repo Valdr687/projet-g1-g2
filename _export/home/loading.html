@@ -1,0 +1,179 @@
+<!-- ============================================================
+     VAUBAN AI — PAGE DE CHARGEMENT (home/loading.html)
+     ------------------------------------------------------------
+     C'est l'écran qui s'affiche entre la requête et le rapport.
+     Elle montre à l'utilisateur ce que l'IA est en train de faire,
+     étape par étape (pipeline RAG), pour qu'il sache que ça tourne.
+     Après environ 4 secondes, on l'envoie automatiquement vers la
+     page du rapport.
+     ============================================================ -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1440" />
+  <title>Vauban AI — Recherche en cours</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Structure 2 colonnes (sidebar + main) commune à toutes les pages -->
+  <div class="app" data-screen-label="Chargement">
+
+    <!-- ============================================================
+         SIDEBAR — même barre latérale que sur l'accueil
+         ============================================================ -->
+    <aside class="sidebar">
+      <a class="sidebar__logo" href="index.html" aria-label="Vauban AI">
+        <div class="diamond"></div>
+      </a>
+      <nav class="sidebar__nav">
+        <button class="icon-btn" data-tip="Nouvelle recherche" aria-label="Nouvelle recherche" onclick="location.href='index.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" data-tip="Historique" aria-label="Historique" onclick="location.href='history.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button class="icon-btn" data-tip="Favoris" aria-label="Favoris">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </nav>
+      <nav class="sidebar__nav sidebar__nav--bottom">
+        <button class="icon-btn" data-tip="Aide" aria-label="Aide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.5 2.6c-.9.5-1.6 1.1-1.6 2.4M12 17h.01"/></svg>
+        </button>
+        <button class="icon-btn" data-tip="Paramètres" aria-label="Paramètres">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+        <div class="sidebar__avatar" aria-label="Profil">Y</div>
+      </nav>
+    </aside>
+
+    <!-- ============================================================
+         CONTENU PRINCIPAL
+         ============================================================ -->
+    <main class="main">
+      <!-- Barre du haut : wordmark + bouton "Annuler" pour arrêter la recherche -->
+      <header class="topbar">
+        <div class="brand">Vauban<span style="opacity:.7">·AI</span></div>
+        <div class="topbar__actions">
+          <button class="ghost-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+            Annuler
+          </button>
+        </div>
+      </header>
+
+      <div class="page">
+        <!-- En-tête de la page : rappelle la requête tapée par l'utilisateur
+             + un compteur de temps qui s'incrémente pendant la recherche. -->
+        <div class="page__header">
+          <div>
+            <div class="eyebrow">Requête en cours</div>
+            <h1 class="query-title">Cabinet d'avocat à Lille</h1>
+            <div class="query-meta">
+              <span>France · Hauts‑de‑France · Lille</span>
+              <span class="query-meta__dot"></span>
+              <span>Modèle <em style="font-style:normal; color: var(--text-2);">vauban‑rag‑v1</em></span>
+              <span class="query-meta__dot"></span>
+              <!-- Compteur de secondes écoulées, mis à jour par le script en bas -->
+              <span id="elapsed" style="font-family: var(--font-mono);">0.0 s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="loading">
+          <!-- ============================================================
+               LES 5 ÉTAPES DU PIPELINE RAG
+               - is-done   : étape terminée (case cochée blanche)
+               - is-active : étape en cours (point bleu qui pulse)
+               - rien      : étape à venir (cercle vide gris)
+               ============================================================ -->
+          <div class="steps">
+            <div class="step is-done">
+              <div class="step__dot"></div>
+              <div class="step__label">Analyse de la requête et extraction des intentions</div>
+              <div class="step__meta">0.4 s</div>
+            </div>
+            <div class="step is-done">
+              <div class="step__dot"></div>
+              <div class="step__label">Pré‑filtrage sur les données structurées (60 Go)</div>
+              <div class="step__meta">1.1 s · 312 candidats</div>
+            </div>
+            <div class="step is-active">
+              <div class="step__dot"></div>
+              <div class="step__label">Recherche sémantique vectorielle — Qdrant (BGE‑M3)</div>
+              <div class="step__meta">en cours…</div>
+            </div>
+            <div class="step">
+              <div class="step__dot"></div>
+              <div class="step__label">Re‑ranking sur descriptions complètes (Juge)</div>
+              <div class="step__meta">—</div>
+            </div>
+            <div class="step">
+              <div class="step__dot"></div>
+              <div class="step__label">Rédaction de la synthèse et vérification des sources</div>
+              <div class="step__meta">—</div>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               SKELETONS — cartes grises animatées qui représentent
+               les futurs résultats en train de se construire.
+               Pratique pour faire patienter sans afficher de page vide.
+               ============================================================ -->
+          <div>
+            <div class="results-head">
+              <h2>Résultats préliminaires <span>—</span></h2>
+            </div>
+            <div class="skeletons">
+              <div class="skeleton-card">
+                <div class="sk w-30" style="margin-bottom: 14px;"></div>
+                <div class="sk h-20 w-50" style="margin-bottom: 18px;"></div>
+                <div class="sk w-90" style="margin-bottom: 8px;"></div>
+                <div class="sk w-80" style="margin-bottom: 8px;"></div>
+                <div class="sk w-50"></div>
+              </div>
+              <div class="skeleton-card">
+                <div class="sk w-30" style="margin-bottom: 14px;"></div>
+                <div class="sk h-20 w-50" style="margin-bottom: 18px;"></div>
+                <div class="sk w-90" style="margin-bottom: 8px;"></div>
+                <div class="sk w-80"></div>
+              </div>
+              <div class="skeleton-card" style="opacity: 0.55;">
+                <div class="sk w-30" style="margin-bottom: 14px;"></div>
+                <div class="sk h-20 w-50" style="margin-bottom: 18px;"></div>
+                <div class="sk w-80"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================================================
+       SCRIPT — gère le compteur de temps + la redirection auto.
+       - On incrémente "elapsed" toutes les 100 ms.
+       - Si l'URL contient #go (venu de l'accueil), après 4,2 s
+         on redirige vers report.html.
+       - Sinon, on fige à "2.3 s" (pratique pour les captures d'écran).
+       ============================================================ -->
+  <script>
+    const elapsed = document.getElementById('elapsed');
+    let t0 = performance.now();
+    // Mise à jour du compteur toutes les 100 ms
+    let tick = setInterval(() => {
+      const s = (performance.now() - t0) / 1000;
+      elapsed.textContent = s.toFixed(1) + ' s';
+    }, 100);
+    if (location.hash === '#go') {
+      // Après 4,2 secondes : on bascule sur le rapport
+      setTimeout(() => { clearInterval(tick); location.href = 'report.html'; }, 4200);
+    } else {
+      // Mode "figé" : on arrête le compteur et on reste sur la page
+      clearInterval(tick);
+      elapsed.textContent = '2.3 s';
+    }
+  </script>
+</body>
+</html>

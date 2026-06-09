@@ -1,0 +1,395 @@
+<!-- ============================================================
+     VAUBAN AI — PAGE DU RAPPORT (home/report.html)
+     ------------------------------------------------------------
+     C'est la page de résultats. Elle contient :
+       1. Un en-tête qui rappelle la requête ("Cabinet d'avocat à Lille")
+       2. Une synthèse rédigée par l'IA avec petits numéros [1][2]…
+       3. La liste des entreprises trouvées, chacune sous forme de
+          fiche : nom + SIREN/SIRET + localisation + description
+          + une section "Sources" en bas (traçabilité RAG).
+     ============================================================ -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1440" />
+  <title>Vauban AI — Rapport</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" data-screen-label="Rapport">
+
+    <!-- ============================================================
+         SIDEBAR — identique aux autres pages
+         ============================================================ -->
+    <aside class="sidebar">
+      <a class="sidebar__logo" href="index.html" aria-label="Vauban AI">
+        <div class="diamond"></div>
+      </a>
+      <nav class="sidebar__nav">
+        <button class="icon-btn" data-tip="Nouvelle recherche" aria-label="Nouvelle recherche" onclick="location.href='index.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn is-active" data-tip="Historique" aria-label="Historique" onclick="location.href='history.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button class="icon-btn" data-tip="Favoris" aria-label="Favoris">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </nav>
+      <nav class="sidebar__nav sidebar__nav--bottom">
+        <button class="icon-btn" data-tip="Aide" aria-label="Aide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.5 2.6c-.9.5-1.6 1.1-1.6 2.4M12 17h.01"/></svg>
+        </button>
+        <button class="icon-btn" data-tip="Paramètres" aria-label="Paramètres">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+        <div class="sidebar__avatar" aria-label="Profil">Y</div>
+      </nav>
+    </aside>
+
+    <!-- ============================================================
+         CONTENU PRINCIPAL
+         ============================================================ -->
+    <main class="main">
+      <!-- Barre du haut : wordmark + boutons Exporter / Partager le rapport -->
+      <header class="topbar">
+        <div class="brand">Vauban<span style="opacity:.7">·AI</span></div>
+        <div class="topbar__actions">
+          <button class="ghost-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Exporter
+          </button>
+          <button class="ghost-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8M16 6l-4-4-4 4M12 2v14"/></svg>
+            Partager
+          </button>
+        </div>
+      </header>
+
+      <div class="page">
+
+        <!-- ============================================================
+             EN-TÊTE DE LA PAGE
+             Rappelle ce que l'utilisateur a demandé, quand, et combien
+             de résultats ont été trouvés.
+             ============================================================ -->
+        <div class="page__header">
+          <div>
+            <div class="eyebrow">Rapport · 06.06.2026 · 18:42</div>
+            <h1 class="query-title">Cabinet d'avocat à Lille</h1>
+            <div class="query-meta">
+              <span>France · Hauts‑de‑France · Lille</span>
+              <span class="query-meta__dot"></span>
+              <span>4,2 s</span>
+              <span class="query-meta__dot"></span>
+              <span style="font-family: var(--font-mono);">12 résultats / 312 candidats</span>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="ghost-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4v7l9 9 7-7-9-9z"/><circle cx="7.5" cy="7.5" r="1"/></svg>
+              Affiner la recherche
+            </button>
+          </div>
+        </div>
+
+        <!-- ============================================================
+             SYNTHÈSE DE L'IA
+             Résumé rédigé par le modèle, avec des petits numéros
+             cliquables [1][2]... qui pointent vers les sources citées.
+             ============================================================ -->
+        <section class="synthesis">
+          <div class="synthesis__label">
+            <span class="star"></span> Synthèse Vauban AI
+          </div>
+          <p>
+            <strong>12 cabinets d'avocats</strong> correspondent à votre requête sur la métropole lilloise.
+            Les structures recensées exercent principalement en <strong>droit des affaires</strong>,
+            <strong>droit social</strong> et <strong>droit fiscal</strong>, avec des effectifs allant
+            de 3 à 48 collaborateurs <a class="cite" href="#">1</a><a class="cite" href="#">2</a>.
+            Trois cabinets appartiennent à des réseaux nationaux (Fidal, CMS, Eversheds) <a class="cite" href="#">3</a> ;
+            les neuf autres sont des structures indépendantes locales, dont quatre fondées après 2015.
+            Le périmètre est limité au département du Nord (59) — aucun cabinet hors zone n'a été retenu.
+          </p>
+        </section>
+
+        <!-- ============================================================
+             LISTE DES RÉSULTATS
+             En-tête "Entreprises identifiées · 12" + petits boutons
+             Trier / Vue (changer le layout).
+             ============================================================ -->
+        <div class="results-head">
+          <h2>Entreprises identifiées <span>· 12</span></h2>
+          <div class="results-toolbar">
+            <button class="ghost-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              Trier
+            </button>
+            <button class="ghost-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              Vue
+            </button>
+          </div>
+        </div>
+
+        <!-- ============================================================
+             LES FICHES ENTREPRISES
+             Chaque <article class="card"> = une entreprise.
+             Structure répétée pour les 5 fiches affichées ici.
+             ============================================================ -->
+        <div class="cards">
+
+          <!-- ---------- FICHE N° 01 ---------- -->
+          <article class="card">
+            <!-- Tout en haut : rang + score de pertinence, et nom de l'entreprise -->
+            <div class="card__head">
+              <div>
+                <div class="card__rank">N° 01 · pertinence 0,94</div>
+                <h3 class="card__name">Delsol Avocats</h3>
+              </div>
+              <button class="card__action">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                Sauvegarder
+              </button>
+            </div>
+            <!-- Données structurées de l'entreprise (SIREN, SIRET, adresse) -->
+            <dl class="card__meta">
+              <div>
+                <dt>SIREN</dt>
+                <dd>418 256 391</dd>
+              </div>
+              <div>
+                <dt>SIRET (siège)</dt>
+                <dd>418 256 391 00057</dd>
+              </div>
+              <div>
+                <dt>Localisation</dt>
+                <dd>27 rue de Roubaix, 59000 Lille</dd>
+              </div>
+            </dl>
+            <!-- Description en texte libre, générée par l'IA à partir des sources -->
+            <p class="card__desc">
+              Cabinet d'affaires indépendant fondé en 1998, présent à Lyon, Paris et Lille.
+              Le bureau lillois (12 collaborateurs) accompagne PME et ETI sur les opérations
+              de croissance externe, le contentieux des affaires et la fiscalité. Spécialités
+              déclarées&nbsp;: M&amp;A, restructurations, droit social, propriété intellectuelle.
+            </p>
+            <!-- ============================================================
+                 SOURCES — pastilles cliquables vers les pages d'origine.
+                 Chaque pastille = un lien traçable (CNB, Pappers, INSEE…).
+                 C'est ce qui garantit le "100 % sourcé" / Zero Hallucination.
+                 ============================================================ -->
+            <div class="card__sources">
+              <div class="card__sources-label">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                Sources — 4
+              </div>
+              <div class="card__sources-list">
+                <a class="source-pill" href="#"><span class="source-pill__num">1</span> Annuaire CNB <span class="source-pill__src">cnb.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">2</span> Fiche Pappers <span class="source-pill__src">pappers.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">3</span> INSEE Sirene <span class="source-pill__src">sirene.insee</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">4</span> Site officiel <span class="source-pill__src">delsolavocats.com</span></a>
+              </div>
+            </div>
+          </article>
+
+          <!-- ---------- FICHE N° 02 ---------- (même structure que la fiche 01) -->
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__rank">N° 02 · pertinence 0,91</div>
+                <h3 class="card__name">Cabinet Verley &amp; Associés</h3>
+              </div>
+              <button class="card__action">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                Sauvegarder
+              </button>
+            </div>
+            <dl class="card__meta">
+              <div>
+                <dt>SIREN</dt>
+                <dd>504 871 220</dd>
+              </div>
+              <div>
+                <dt>SIRET (siège)</dt>
+                <dd>504 871 220 00018</dd>
+              </div>
+              <div>
+                <dt>Localisation</dt>
+                <dd>105 boulevard de la Liberté, 59800 Lille</dd>
+              </div>
+            </dl>
+            <p class="card__desc">
+              Structure indépendante créée en 2008 par d'anciens associés du barreau de Lille,
+              spécialisée en droit social et droit du travail (côté employeur et salarié).
+              Effectif&nbsp;: 8 avocats et 3 juristes. Le cabinet intervient également en
+              contentieux prud'homal et en accompagnement à la négociation collective.
+            </p>
+            <div class="card__sources">
+              <div class="card__sources-label">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                Sources — 3
+              </div>
+              <div class="card__sources-list">
+                <a class="source-pill" href="#"><span class="source-pill__num">5</span> Ordre des Avocats Lille <span class="source-pill__src">barreau-lille.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">6</span> Fiche Pappers <span class="source-pill__src">pappers.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">7</span> Société.com <span class="source-pill__src">societe.com</span></a>
+              </div>
+            </div>
+          </article>
+
+          <!-- ---------- FICHE N° 03 ---------- -->
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__rank">N° 03 · pertinence 0,88</div>
+                <h3 class="card__name">Fidal — Bureau de Lille</h3>
+              </div>
+              <button class="card__action">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                Sauvegarder
+              </button>
+            </div>
+            <dl class="card__meta">
+              <div>
+                <dt>SIREN</dt>
+                <dd>525 031 522</dd>
+              </div>
+              <div>
+                <dt>SIRET (établissement Lille)</dt>
+                <dd>525 031 522 02914</dd>
+              </div>
+              <div>
+                <dt>Localisation</dt>
+                <dd>Tour Lilleurope, 11 Parvis de Rotterdam, 59777 Lille</dd>
+              </div>
+            </dl>
+            <p class="card__desc">
+              Bureau lillois du premier cabinet d'avocats d'affaires français. Effectif local
+              d'environ 48 avocats. Couvre l'ensemble du droit des affaires&nbsp;: fiscalité,
+              social, fusions‑acquisitions, droit public, propriété intellectuelle, droit
+              international. Clientèle&nbsp;: ETI régionales, groupes industriels du Nord,
+              acteurs publics.
+            </p>
+            <div class="card__sources">
+              <div class="card__sources-label">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                Sources — 5
+              </div>
+              <div class="card__sources-list">
+                <a class="source-pill" href="#"><span class="source-pill__num">8</span> Site officiel <span class="source-pill__src">fidal.com</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">9</span> INSEE Sirene <span class="source-pill__src">sirene.insee</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">10</span> Le Monde du Droit <span class="source-pill__src">lemondedudroit.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">11</span> Décideurs Magazine <span class="source-pill__src">decideurs‑magazine.com</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">12</span> Annuaire CNB <span class="source-pill__src">cnb.fr</span></a>
+              </div>
+            </div>
+          </article>
+
+          <!-- ---------- FICHE N° 04 ---------- -->
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__rank">N° 04 · pertinence 0,86</div>
+                <h3 class="card__name">SELARL Carbonnier Lamaze Rasle &amp; Associés</h3>
+              </div>
+              <button class="card__action">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                Sauvegarder
+              </button>
+            </div>
+            <dl class="card__meta">
+              <div>
+                <dt>SIREN</dt>
+                <dd>489 217 660</dd>
+              </div>
+              <div>
+                <dt>SIRET (siège)</dt>
+                <dd>489 217 660 00024</dd>
+              </div>
+              <div>
+                <dt>Localisation</dt>
+                <dd>4 place Louise de Bettignies, 59000 Lille</dd>
+              </div>
+            </dl>
+            <p class="card__desc">
+              Cabinet pluridisciplinaire indépendant, 18 collaborateurs. Dominante en droit
+              fiscal et patrimonial, avec un département dédié au contentieux administratif.
+              Reconnu pour ses interventions auprès de family offices et de dirigeants de
+              groupes familiaux du Nord.
+            </p>
+            <div class="card__sources">
+              <div class="card__sources-label">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                Sources — 3
+              </div>
+              <div class="card__sources-list">
+                <a class="source-pill" href="#"><span class="source-pill__num">13</span> Annuaire CNB <span class="source-pill__src">cnb.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">14</span> Fiche Pappers <span class="source-pill__src">pappers.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">15</span> Site officiel <span class="source-pill__src">clr‑avocats.com</span></a>
+              </div>
+            </div>
+          </article>
+
+          <!-- ---------- FICHE N° 05 ---------- -->
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__rank">N° 05 · pertinence 0,82</div>
+                <h3 class="card__name">Cabinet Lextenso Avocats</h3>
+              </div>
+              <button class="card__action">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                Sauvegarder
+              </button>
+            </div>
+            <dl class="card__meta">
+              <div>
+                <dt>SIREN</dt>
+                <dd>812 449 037</dd>
+              </div>
+              <div>
+                <dt>SIRET (siège)</dt>
+                <dd>812 449 037 00012</dd>
+              </div>
+              <div>
+                <dt>Localisation</dt>
+                <dd>62 rue Nationale, 59000 Lille</dd>
+              </div>
+            </dl>
+            <p class="card__desc">
+              Cabinet de petite structure (3 avocats) fondé en 2015, positionné sur le
+              contentieux commercial et le recouvrement de créances pour TPE et PME.
+              Activité 100&nbsp;% locale, clientèle majoritairement composée de commerçants
+              et d'artisans de la métropole lilloise.
+            </p>
+            <div class="card__sources">
+              <div class="card__sources-label">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                Sources — 2
+              </div>
+              <div class="card__sources-list">
+                <a class="source-pill" href="#"><span class="source-pill__num">16</span> Ordre des Avocats Lille <span class="source-pill__src">barreau-lille.fr</span></a>
+                <a class="source-pill" href="#"><span class="source-pill__num">17</span> Société.com <span class="source-pill__src">societe.com</span></a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- ============================================================
+             PAGINATION — bouton pour charger les fiches suivantes.
+             ============================================================ -->
+        <div style="display:flex; justify-content:center; margin-top: 32px;">
+          <button class="ghost-btn" style="padding: 12px 22px; font-size: 13.5px;">
+            Afficher les 7 résultats restants
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>

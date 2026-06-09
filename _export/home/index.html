@@ -1,0 +1,142 @@
+<!-- ============================================================
+     VAUBAN AI — PAGE D'ACCUEIL (home/index.html)
+     ------------------------------------------------------------
+     C'est la page que l'utilisateur voit en premier.
+     Au centre : une grosse question + une barre de saisie où il
+     décrit le type d'entreprise qu'il cherche.
+     En soumettant, on l'envoie vers la page de chargement.
+     ============================================================ -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Encodage des caractères (accents français) -->
+  <meta charset="UTF-8" />
+  <!-- Largeur de référence du design : 1440px (desktop) -->
+  <meta name="viewport" content="width=1440" />
+  <!-- Titre affiché dans l'onglet du navigateur -->
+  <title>Vauban AI — Accueil</title>
+  <!-- Feuille de style partagée par toutes les pages -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- .app = grille à 2 colonnes : sidebar à gauche + contenu à droite -->
+  <div class="app" data-screen-label="Accueil">
+
+    <!-- ============================================================
+         SIDEBAR (barre latérale gauche, étroite, icônes uniquement)
+         - En haut    : logo Vauban (le losange)
+         - Au milieu  : nouvelle recherche / historique / favoris
+         - En bas     : aide / paramètres / avatar du profil
+         ============================================================ -->
+    <aside class="sidebar">
+      <a class="sidebar__logo" href="index.html" aria-label="Vauban AI">
+        <div class="diamond"></div>
+      </a>
+
+      <nav class="sidebar__nav">
+        <button class="icon-btn is-active" data-tip="Nouvelle recherche" aria-label="Nouvelle recherche">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+        <button class="icon-btn" data-tip="Historique" aria-label="Historique" onclick="location.href='history.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </button>
+        <button class="icon-btn" data-tip="Favoris" aria-label="Favoris">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+      </nav>
+
+      <nav class="sidebar__nav sidebar__nav--bottom">
+        <button class="icon-btn" data-tip="Aide" aria-label="Aide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.1 9a3 3 0 1 1 4.5 2.6c-.9.5-1.6 1.1-1.6 2.4M12 17h.01"/>
+          </svg>
+        </button>
+        <button class="icon-btn" data-tip="Paramètres" aria-label="Paramètres">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+          </svg>
+        </button>
+        <div class="sidebar__avatar" aria-label="Profil">Y</div>
+      </nav>
+    </aside>
+
+    <!-- ============================================================
+         CONTENU PRINCIPAL (à droite de la sidebar)
+         ============================================================ -->
+    <main class="main">
+      <!-- Halo bleu doux en arrière-plan, derrière tout le contenu -->
+      <div class="glow"></div>
+
+      <!-- Barre du haut : juste le nom "Vauban·AI" en wordmark -->
+      <header class="topbar">
+        <div class="brand">
+          Vauban<span style="opacity:.7">·AI</span>
+        </div>
+        <div class="topbar__actions"></div>
+      </header>
+
+      <!-- Bloc central (hero) : la grande question + le champ de saisie -->
+      <section class="hero">
+        <!-- Titre principal en italique serif -->
+        <h1 class="hero__greeting">
+          <span class="accent">Quelles entreprises cherchez‑vous ?</span>
+        </h1>
+
+        <!-- Formulaire de recherche.
+             Quand l'utilisateur appuie sur Entrée / clique sur le bouton,
+             on l'envoie sur la page de chargement (qui simule le RAG). -->
+        <form class="prompt" onsubmit="event.preventDefault(); location.href='loading.html#go';">
+          <!-- Zone de texte multi-lignes pour la requête en langage naturel -->
+          <textarea
+            class="prompt__input"
+            rows="2"
+            placeholder="Ex. cabinets d'avocats en droit des affaires à Lille, plus de 5 collaborateurs…"
+          ></textarea>
+
+          <!-- Barre d'outils en bas du champ : actions à gauche, bouton envoyer à droite -->
+          <div class="prompt__row">
+            <div class="prompt__tools">
+              <!-- Bouton "+" : joindre un fichier (PDF, CSV, etc.) -->
+              <button type="button" class="tool-btn" aria-label="Joindre un fichier">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </button>
+              <!-- Bouton "Filtres" : ouvrirait un panneau (secteur, effectif, région…) -->
+              <button type="button" class="tool-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18M6 12h12M10 18h4"/>
+                </svg>
+                Filtres
+              </button>
+            </div>
+            <!-- Bouton rond "Envoyer" (la flèche) qui soumet le formulaire -->
+            <button type="submit" class="send-btn" aria-label="Envoyer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Suggestions cliquables sous le champ : exemples de requêtes
+             pour aider l'utilisateur à comprendre ce qu'il peut demander. -->
+        <div class="suggestions">
+          <a class="chip" href="loading.html">Cabinet d'avocat à Lille</a>
+          <a class="chip" href="loading.html">Entreprises agro‑alimentaires en Corse</a>
+          <a class="chip" href="loading.html">PME industrielles en Occitanie</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
