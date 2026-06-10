@@ -1,4 +1,4 @@
-venv := ".venv"
+venv := env_var_or_default("VIRTUAL_ENV", ".venv")
 venv_path := absolute_path(venv)
 venv_bin := venv_path / "bin"
 inventory := "hosts"
@@ -9,9 +9,9 @@ export PATH := venv_bin + ":" + env('PATH')
 uv_path := which("uv")
 poetry_path := which("poetry")
 venv_command := if uv_path != "" {
-    "uv venv --prompt projet-ansible-playbooks"
+    f"uv venv {{venv}} --prompt projet-ansible-playbooks"
 } else {
-    "python -m venv .venv --prompt projet-ansible-playbooks"
+    f"python -m venv {{venv}} --prompt projet-ansible-playbooks"
 }
 install_command := if uv_path != "" {
     "uv sync --locked"
@@ -44,7 +44,7 @@ playbook-deploy-infra *ARGS: (run_playbook "playbooks/deploy-server.yml" ARGS)
 venv:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [[ ! -d .venv ]]; then
+    if [[ ! -d "{{venv}}" ]]; then
       {{ venv_command }}
       {{ install_command }}
     fi

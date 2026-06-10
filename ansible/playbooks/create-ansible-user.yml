@@ -12,11 +12,19 @@
       ansible.builtin.user:
         name: ansible
 
+    - name: Fetch public key from the SSH agent (auto-detect socket)
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      check_mode: false
+      ansible.builtin.script: scripts/detect-ssh-key.sh
+      register: ssh_agent_keys
+
     - name: Set authorized key for user ansible copying it from current user
       ansible.posix.authorized_key:
         user: ansible
         state: present
-        key: "{{ lookup('file', lookup('env', 'HOME') + '/.ssh/id_ed25519.pub') }}" # TODO: lookup SSH key from Vault
+        key: "{{ ssh_agent_keys.stdout }}"
 
     - name: Install sudo
       ansible.builtin.apt:

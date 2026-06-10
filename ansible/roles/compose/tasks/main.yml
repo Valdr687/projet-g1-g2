@@ -14,10 +14,10 @@
     mode: '0600'
     force: false
 
-- name: Create frontend directory
+- name: Copy web folder
   ansible.builtin.copy:
-    src: frontend/
-    dest: /home/docker/frontend
+    src: "{{ playbook_dir }}/../../web/"
+    dest: /home/docker/web/
     owner: docker
     group: docker
 

@@ -22,6 +22,10 @@
 # TypeScript cache
 *.tsbuildinfo
 
+# Ansible
+.venv
+ansible/ansible_playbooks.egg-info/*
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

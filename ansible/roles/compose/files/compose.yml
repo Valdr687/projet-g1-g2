@@ -8,7 +8,7 @@ services:
       - "3000:80"
     volumes:
       # Code actuel
-      - ./frontend:/var/www/html/
+      - ./web:/var/www/html/
     depends_on:
       - db
 
