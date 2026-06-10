@@ -5,14 +5,23 @@
     owner: docker
     group: docker
 
-- name: Create gethomepage frontend directory
+- name: Create .env file with a random password
+  ansible.builtin.template:
+    src: env.j2
+    dest: /home/docker/.env
+    owner: docker
+    group: docker
+    mode: '0600'
+    force: false
+
+- name: Create frontend directory
   ansible.builtin.copy:
     src: frontend/
     dest: /home/docker/frontend
     owner: docker
     group: docker
 
-- name: Start gethomepage
+- name: Start project
   ansible.builtin.command:
     cmd: docker compose up -d
     chdir: /home/docker

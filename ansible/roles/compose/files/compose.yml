@@ -1,14 +1,35 @@
 services:
-  homepage:
-    image: ghcr.io/gethomepage/homepage:latest
-    container_name: index
+  web:
+    image: docker.io/library/php:8.2-apache
+    container_name: apache_php_server
+    command: >
+      bash -c "docker-php-ext-install mysqli pdo pdo_mysql && apache2-foreground"
     ports:
-      - 3000:3000
+      - "3000:80"
     volumes:
-      - ./config:/app/config # Make sure your local config directory exists
-      - ./icons:/app/public/icons
+      # Code actuel
+      - ./frontend:/var/www/html/
+    depends_on:
+      - db
+
+  db:
+    image: docker.io/library/mariadb:latest
+    container_name: mysql_server
+    user: "1000"
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: index.rezoleo.fr,10.12.2.14:3000 # required, may need port. See gethomepage.dev/installation/#homepage_allowed_hosts
-      PUID: 1001
-      PGID: 1001
-    restart: always
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./Données:/var/lib/mysql
+
+  phpmyadmin:
+    image: docker.io/phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_server
+    ports:
+      - "3001:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT}
+    depends_on:
+      - db
