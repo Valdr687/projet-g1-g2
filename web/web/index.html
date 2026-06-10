@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vauban AI | Chat</title>
+  <link rel="stylesheet" href="style/main.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="index.html">
+        <div class="logo-diamond"></div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <button class="btn-icon active" title="Nouvelle recherche">
+          <img src="icons/plus.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Historique" onclick="location.href='history.html'">
+          <img src="icons/clock.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Favoris">
+          <img src="icons/bookmark.svg" alt="" />
+        </button>
+      </nav>
+
+      <nav class="sidebar-nav bottom">
+        <button class="btn-icon" title="Aide">
+          <img src="icons/help.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Paramètres">
+          <img src="icons/settings.svg" alt="" />
+        </button>
+        <div class="avatar">Y</div>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <div class="glow"></div>
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="brand">Vauban<span>·AI</span></div>
+        <div class="topbar-actions"></div>
+      </header>
+
+      <!-- HERO SECTION -->
+      <section class="home-hero">
+        <h1 class="home-title">
+          <span class="accent">Quelles entreprises cherchez-vous ?</span>
+        </h1>
+
+        <!-- FORMULAIRE DE RECHERCHE -->
+        <form class="search-form home-search" onsubmit="event.preventDefault(); location.href='loading.html#go';">
+          <textarea class="search-input" rows="2" placeholder="Ex. cabinets d'avocats en droit des affaires à Lille, plus de 5 collaborateurs..."></textarea>
+          
+          <div class="search-toolbar">
+            <div class="topbar-actions">
+              <button type="button" class="btn-ghost">
+                <img src="icons/plus.svg" alt="" />
+                Joindre
+              </button>
+              <button type="button" class="btn-ghost">
+                <img src="icons/filter.svg" alt="" />
+                Filtres
+              </button>
+            </div>
+            
+            <button type="submit" class="btn-primary" title="Rechercher">
+              <img src="icons/arrow-right.svg" alt="" />
+            </button>
+          </div>
+        </form>
+
+        <!-- SUGGESTIONS -->
+        <div class="home-suggestions">
+          <!-- TODO(Backend): Boucle sur les suggestions -->
+          <a class="chip" href="loading.html">Cabinet d'avocat à Lille</a>
+          <a class="chip" href="loading.html">Entreprises agro-alimentaires en Corse</a>
+          <a class="chip" href="loading.html">PME industrielles en Occitanie</a>
+        </div>
+      </section>
+      
+    </main>
+  </div>
+</body>
+</html>

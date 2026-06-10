@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vauban AI | Recherche en cours</title>
+  <link rel="stylesheet" href="style/main.css" />
+</head>
+
+<body>
+  <div class="app-container" style="height: 100vh; overflow: hidden;">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="index.html">
+        <div class="logo-diamond"></div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <button class="btn-icon" title="Nouvelle recherche" onclick="location.href='index.html'">
+          <img src="icons/plus.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Historique" onclick="location.href='history.html'">
+          <img src="icons/clock.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Favoris">
+          <img src="icons/bookmark.svg" alt="" />
+        </button>
+      </nav>
+
+      <nav class="sidebar-nav bottom">
+        <button class="btn-icon" title="Aide">
+          <img src="icons/help.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Paramètres">
+          <img src="icons/settings.svg" alt="" />
+        </button>
+        <div class="avatar">Y</div>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" style="overflow-y: hidden;">
+      
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="brand">Vauban<span>·AI</span></div>
+        <div class="topbar-actions">
+          <button class="btn-ghost" onclick="location.href='index.html'">
+            <img src="icons/stop.svg" alt="" />
+            Annuler
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <div class="page-container">
+        
+        <!-- HEADER DE LA RECHERCHE -->
+        <header>
+          <div class="text-eyebrow">Requête en cours</div>
+          <h1 class="title-large">Cabinet d'avocat à Lille</h1>
+          
+          <div class="meta-info">
+            <span>France · Hauts-de-France · Lille</span>
+            <span class="meta-dot"></span>
+            <span>Modèle <i>vauban-rag-v1</i></span>
+            <span class="meta-dot"></span>
+            <!-- Compteur dynamique -->
+            <span id="elapsed" class="font-mono text-accent">0.0 s</span>
+          </div>
+        </header>
+
+        <hr style="border: none; border-top: 1px solid var(--border-1); margin: 32px 0;" />
+
+        <!-- ÉTAPES DU PIPELINE RAG -->
+        <!-- TODO(Backend): Rendre ces classes "is-done" et "is-active" dynamiques via WebSocket -->
+        <section class="rag-steps">
+          <div class="step-item is-done">
+            <div class="step-indicator"></div>
+            <div class="step-content">
+              <div class="step-title">Analyse de la requête et extraction des intentions</div>
+              <div class="step-meta">0.4 s</div>
+            </div>
+          </div>
+          <div class="step-item is-done">
+            <div class="step-indicator"></div>
+            <div class="step-content">
+              <div class="step-title">Pré-filtrage sur les données structurées (60 Go)</div>
+              <div class="step-meta">1.1 s · 312 candidats</div>
+            </div>
+          </div>
+          <div class="step-item is-active">
+            <div class="step-indicator"></div>
+            <div class="step-content">
+              <div class="step-title">Recherche sémantique vectorielle - Qdrant (BGE-M3)</div>
+              <div class="step-meta">en cours...</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-indicator"></div>
+            <div class="step-content">
+              <div class="step-title">Re-ranking sur descriptions complètes (Juge)</div>
+              <div class="step-meta">-</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-indicator"></div>
+            <div class="step-content">
+              <div class="step-title">Rédaction de la synthèse et vérification des sources</div>
+              <div class="step-meta">-</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SQUELETTES DE RÉSULTATS -->
+        <section>
+          <div class="results-header">
+            <h2>Résultats préliminaires <span>-</span></h2>
+          </div>
+          
+          <!-- TODO(Backend): Boucle d'attente (x3) -->
+          <div class="skeleton-card">
+            <div class="skeleton-line w-30"></div>
+            <div class="skeleton-line h-title w-50"></div>
+            <div class="skeleton-line w-90"></div>
+            <div class="skeleton-line w-80"></div>
+            <div class="skeleton-line w-50"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line w-30"></div>
+            <div class="skeleton-line h-title w-50"></div>
+            <div class="skeleton-line w-90"></div>
+            <div class="skeleton-line w-80"></div>
+          </div>
+          <div class="skeleton-card" style="opacity: 0.5;">
+            <div class="skeleton-line w-30"></div>
+            <div class="skeleton-line h-title w-50"></div>
+            <div class="skeleton-line w-80"></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const elapsed = document.getElementById('elapsed');
+    let t0 = performance.now();
+
+    let tick = setInterval(() => {
+      const s = (performance.now() - t0) / 1000;
+      elapsed.textContent = s.toFixed(1) + ' s';
+    }, 100);
+
+    if (location.hash === '#go') {
+      setTimeout(() => { clearInterval(tick); location.href = 'report.html'; }, 4200);
+    } else {
+      clearInterval(tick);
+      elapsed.textContent = '2.3 s';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vauban AI | Rapport</title>
+  <link rel="stylesheet" href="style/main.css" />
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="index.html">
+        <div class="logo-diamond"></div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <button class="btn-icon" title="Nouvelle recherche" onclick="location.href='index.html'">
+          <img src="icons/plus.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Historique" onclick="location.href='history.html'">
+          <img src="icons/clock.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Favoris">
+          <img src="icons/bookmark.svg" alt="" />
+        </button>
+      </nav>
+
+      <nav class="sidebar-nav bottom">
+        <button class="btn-icon" title="Aide">
+          <img src="icons/help.svg" alt="" />
+        </button>
+        <button class="btn-icon" title="Paramètres">
+          <img src="icons/settings.svg" alt="" />
+        </button>
+        <div class="avatar">Y</div>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="brand">Vauban<span>·AI</span></div>
+        <div class="topbar-actions">
+          <button class="btn-ghost">
+            <img src="icons/download.svg" alt="" /> Exporter
+          </button>
+          <button class="btn-ghost">
+            <img src="icons/share.svg" alt="" /> Partager
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE CONTENT -->
+      <div class="page-container">
+        
+        <!-- HEADER DU RAPPORT -->
+        <header>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div class="text-eyebrow">Rapport · 06.06.2026 · 18:42</div>
+              <h1 class="title-large">Cabinet d'avocat à Lille</h1>
+              <div class="meta-info">
+                <span>France · Hauts-de-France · Lille</span>
+                <span class="meta-dot"></span>
+                <span>4,2 s</span>
+                <span class="meta-dot"></span>
+                <span class="font-mono">12 résultats / 312 candidats</span>
+              </div>
+            </div>
+            
+            <button class="btn-ghost">
+              <img src="icons/tag.svg" alt="" /> Affiner
+            </button>
+          </div>
+        </header>
+
+        <hr style="border: none; border-top: 1px solid var(--border-1); margin: 32px 0;" />
+
+        <!-- SYNTHÈSE -->
+        <section class="synthesis-box">
+          <div class="synthesis-label">
+            <!-- Icône d'étoile ou logo minimaliste pour marquer l'IA -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            Synthèse Vauban AI
+          </div>
+          <p>
+            <strong>12 cabinets d'avocats</strong> correspondent à votre requête sur la métropole lilloise.
+            Les structures recensées exercent principalement en <strong>droit des affaires</strong>,
+            <strong>droit social</strong> et <strong>droit fiscal</strong>, avec des effectifs allant
+            de 3 à 48 collaborateurs <a class="cite-link" href="#source-1">1</a><a class="cite-link" href="#source-2">2</a>.
+            Trois cabinets appartiennent à des réseaux nationaux (Fidal, CMS, Eversheds) <a class="cite-link" href="#source-3">3</a> ;
+            les neuf autres sont des structures indépendantes locales, dont quatre fondées après 2015.
+            Le périmètre est limité au département du Nord (59) - aucun cabinet hors zone n'a été retenu.
+          </p>
+        </section>
+
+        <!-- EN TÊTE DES RÉSULTATS -->
+        <div class="results-header">
+          <h2>Entreprises identifiées <span>· 12</span></h2>
+          <div class="topbar-actions">
+            <button class="btn-ghost"><img src="icons/sort.svg" alt="" /> Trier</button>
+            <button class="btn-ghost"><img src="icons/grid.svg" alt="" /> Vue</button>
+          </div>
+        </div>
+
+        <!-- LISTE DES RÉSULTATS -->
+        <div>
+          <!-- TODO(Backend): BOUCLE SUR LES ENTREPRISES ICI -->
+          
+          <!-- Carte 1 -->
+          <article class="card">
+            <header class="card-header">
+              <div>
+                <div class="card-rank">N° 01 · pertinence 0,94</div>
+                <h3 class="card-title">Delsol Avocats</h3>
+              </div>
+              <button class="btn-icon" title="Sauvegarder">
+                <img src="icons/bookmark.svg" alt="" />
+              </button>
+            </header>
+            
+            <dl class="card-meta">
+              <div><dt>SIREN</dt><dd>418 256 391</dd></div>
+              <div><dt>SIRET (siège)</dt><dd>418 256 391 00057</dd></div>
+              <div><dt>Localisation</dt><dd>27 rue de Roubaix, 59000 Lille</dd></div>
+            </dl>
+            
+            <p class="card-desc">
+              Cabinet d'affaires indépendant fondé en 1998, présent à Lyon, Paris et Lille.
+              Le bureau lillois (12 collaborateurs) accompagne PME et ETI sur les opérations
+              de croissance externe, le contentieux des affaires et la fiscalité. Spécialités
+              déclarées: M&A, restructurations, droit social, propriété intellectuelle.
+            </p>
+            
+            <!-- Sources -->
+            <div class="sources-box">
+              <div class="sources-title">
+                <img src="icons/document.svg" alt="" /> Sources - 4
+              </div>
+              <div class="sources-list">
+                <a class="source-pill" href="#" id="source-1">
+                  <span class="source-num">1</span> Annuaire CNB <span class="source-domain">cnb.fr</span>
+                </a>
+                <a class="source-pill" href="#">
+                  <span class="source-num">2</span> Fiche Pappers <span class="source-domain">pappers.fr</span>
+                </a>
+                <a class="source-pill" href="#">
+                  <span class="source-num">3</span> INSEE Sirene <span class="source-domain">sirene.insee.fr</span>
+                </a>
+                <a class="source-pill" href="#">
+                  <span class="source-num">4</span> Site officiel <span class="source-domain">delsolavocats.com</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Carte 2 -->
+          <article class="card">
+            <header class="card-header">
+              <div>
+                <div class="card-rank">N° 02 · pertinence 0,91</div>
+                <h3 class="card-title">Cabinet Verley & Associés</h3>
+              </div>
+              <button class="btn-icon" title="Sauvegarder">
+                <img src="icons/bookmark.svg" alt="" />
+              </button>
+            </header>
+            
+            <dl class="card-meta">
+              <div><dt>SIREN</dt><dd>504 871 220</dd></div>
+              <div><dt>SIRET (siège)</dt><dd>504 871 220 00018</dd></div>
+              <div><dt>Localisation</dt><dd>105 boulevard de la Liberté, 59800 Lille</dd></div>
+            </dl>
+            
+            <p class="card-desc">
+              Structure indépendante créée en 2008 par d'anciens associés du barreau de Lille,
+              spécialisée en droit social et droit du travail (côté employeur et salarié).
+              Effectif: 8 avocats et 3 juristes. Le cabinet intervient également en
+              contentieux prud'homal et en accompagnement à la négociation collective.
+            </p>
+            
+            <div class="sources-box">
+              <div class="sources-title">
+                <img src="icons/document.svg" alt="" /> Sources - 3
+              </div>
+              <div class="sources-list">
+                <a class="source-pill" href="#">
+                  <span class="source-num">5</span> Ordre Avocats Lille <span class="source-domain">barreau-lille.fr</span>
+                </a>
+                <a class="source-pill" href="#">
+                  <span class="source-num">6</span> Fiche Pappers <span class="source-domain">pappers.fr</span>
+                </a>
+                <a class="source-pill" href="#">
+                  <span class="source-num">7</span> Société.com <span class="source-domain">societe.com</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- FIN BOUCLE -->
+        </div>
+
+        <!-- PAGINATION -->
+        <div style="text-align: center; margin-top: 32px;">
+          <button class="btn-ghost" style="padding: 12px 24px;">
+            Afficher les 10 résultats restants <img src="icons/chevron-down.svg" alt="" />
+          </button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</body>
+</html>
