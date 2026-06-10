@@ -13,8 +13,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1440" />
   <title>Vauban AI — Recherche en cours</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="style/index.css" />
 </head>
+
 <body>
   <!-- Structure 2 colonnes (sidebar + main) commune à toutes les pages -->
   <div class="app" data-screen-label="Chargement">
@@ -26,23 +27,25 @@
       <a class="sidebar__logo" href="index.html" aria-label="Vauban AI">
         <div class="diamond"></div>
       </a>
+
       <nav class="sidebar__nav">
         <button class="icon-btn" data-tip="Nouvelle recherche" aria-label="Nouvelle recherche" onclick="location.href='index.html'">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <img src="icons/plus.svg" alt="" />
         </button>
         <button class="icon-btn" data-tip="Historique" aria-label="Historique" onclick="location.href='history.html'">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <img src="icons/clock.svg" alt="" />
         </button>
         <button class="icon-btn" data-tip="Favoris" aria-label="Favoris">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <img src="icons/bookmark.svg" alt="" />
         </button>
       </nav>
+
       <nav class="sidebar__nav sidebar__nav--bottom">
         <button class="icon-btn" data-tip="Aide" aria-label="Aide">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.5 2.6c-.9.5-1.6 1.1-1.6 2.4M12 17h.01"/></svg>
+          <img src="icons/help.svg" alt="" />
         </button>
         <button class="icon-btn" data-tip="Paramètres" aria-label="Paramètres">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <img src="icons/settings.svg" alt="" />
         </button>
         <div class="sidebar__avatar" aria-label="Profil">Y</div>
       </nav>
@@ -52,12 +55,13 @@
          CONTENU PRINCIPAL
          ============================================================ -->
     <main class="main">
+
       <!-- Barre du haut : wordmark + bouton "Annuler" pour arrêter la recherche -->
       <header class="topbar">
         <div class="brand">Vauban<span style="opacity:.7">·AI</span></div>
         <div class="topbar__actions">
           <button class="ghost-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+            <img src="icons/stop.svg" alt="" />
             Annuler
           </button>
         </div>
@@ -147,6 +151,7 @@
             </div>
           </div>
         </div>
+
       </div>
     </main>
   </div>
@@ -161,11 +166,13 @@
   <script>
     const elapsed = document.getElementById('elapsed');
     let t0 = performance.now();
+
     // Mise à jour du compteur toutes les 100 ms
     let tick = setInterval(() => {
       const s = (performance.now() - t0) / 1000;
       elapsed.textContent = s.toFixed(1) + ' s';
     }, 100);
+
     if (location.hash === '#go') {
       // Après 4,2 secondes : on bascule sur le rapport
       setTimeout(() => { clearInterval(tick); location.href = 'report.html'; }, 4200);

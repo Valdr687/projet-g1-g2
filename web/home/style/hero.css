@@ -1,0 +1,43 @@
+/* ============================================================
+   HERO — Bloc central de la page d'accueil (titre + prompt).
+   ============================================================ */
+
+.hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 32px;
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - 70px);
+}
+
+.hero__greeting {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  text-align: center;
+  margin: 0 0 48px;
+  font-weight: 400;
+  max-width: 720px;
+}
+
+.hero__greeting .accent {
+  background: linear-gradient(180deg, #f4f5f7 0%, #9ba8c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+}
+
+.hero__sub {
+  font-size: 14px;
+  color: var(--text-3);
+  margin: 0 0 36px;
+  text-align: center;
+  max-width: 540px;
+}

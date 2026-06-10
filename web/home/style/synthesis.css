@@ -1,0 +1,74 @@
+/* ============================================================
+   SYNTHESIS — Bloc résumé IA en haut du rapport.
+   ============================================================ */
+
+.synthesis {
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 24px 26px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.synthesis::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 100% at 0% 0%, rgba(70, 110, 180, 0.10), transparent 60%);
+  pointer-events: none;
+}
+
+.synthesis__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 12px;
+}
+
+.synthesis__label .star {
+  width: 12px;
+  height: 12px;
+  background: var(--text-1);
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+
+.synthesis p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-2);
+  font-family: var(--font-display);
+}
+
+.synthesis p strong {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.cite {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  vertical-align: super;
+  line-height: 1.4;
+  margin: 0 1px;
+  border: 1px solid var(--border-1);
+  text-decoration: none;
+}
+
+.cite:hover {
+  background: var(--bg-4);
+  color: var(--text-1);
+}

@@ -14,8 +14,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1440" />
   <title>Vauban AI — Rapport</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="style/index.css" />
 </head>
+
 <body>
   <div class="app" data-screen-label="Rapport">
 
@@ -26,23 +27,25 @@
       <a class="sidebar__logo" href="index.html" aria-label="Vauban AI">
         <div class="diamond"></div>
       </a>
+
       <nav class="sidebar__nav">
         <button class="icon-btn" data-tip="Nouvelle recherche" aria-label="Nouvelle recherche" onclick="location.href='index.html'">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <img src="icons/plus.svg" alt="" />
         </button>
         <button class="icon-btn is-active" data-tip="Historique" aria-label="Historique" onclick="location.href='history.html'">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <img src="icons/clock.svg" alt="" />
         </button>
         <button class="icon-btn" data-tip="Favoris" aria-label="Favoris">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <img src="icons/bookmark.svg" alt="" />
         </button>
       </nav>
+
       <nav class="sidebar__nav sidebar__nav--bottom">
         <button class="icon-btn" data-tip="Aide" aria-label="Aide">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.5 2.6c-.9.5-1.6 1.1-1.6 2.4M12 17h.01"/></svg>
+          <img src="icons/help.svg" alt="" />
         </button>
         <button class="icon-btn" data-tip="Paramètres" aria-label="Paramètres">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <img src="icons/settings.svg" alt="" />
         </button>
         <div class="sidebar__avatar" aria-label="Profil">Y</div>
       </nav>
@@ -52,16 +55,17 @@
          CONTENU PRINCIPAL
          ============================================================ -->
     <main class="main">
+
       <!-- Barre du haut : wordmark + boutons Exporter / Partager le rapport -->
       <header class="topbar">
         <div class="brand">Vauban<span style="opacity:.7">·AI</span></div>
         <div class="topbar__actions">
           <button class="ghost-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            <img src="icons/download.svg" alt="" />
             Exporter
           </button>
           <button class="ghost-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8M16 6l-4-4-4 4M12 2v14"/></svg>
+            <img src="icons/share.svg" alt="" />
             Partager
           </button>
         </div>
@@ -88,7 +92,7 @@
           </div>
           <div class="header-actions">
             <button class="ghost-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4v7l9 9 7-7-9-9z"/><circle cx="7.5" cy="7.5" r="1"/></svg>
+              <img src="icons/tag.svg" alt="" />
               Affiner la recherche
             </button>
           </div>
@@ -123,11 +127,11 @@
           <h2>Entreprises identifiées <span>· 12</span></h2>
           <div class="results-toolbar">
             <button class="ghost-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              <img src="icons/sort.svg" alt="" />
               Trier
             </button>
             <button class="ghost-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <img src="icons/grid.svg" alt="" />
               Vue
             </button>
           </div>
@@ -149,24 +153,15 @@
                 <h3 class="card__name">Delsol Avocats</h3>
               </div>
               <button class="card__action">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <img src="icons/bookmark.svg" alt="" />
                 Sauvegarder
               </button>
             </div>
             <!-- Données structurées de l'entreprise (SIREN, SIRET, adresse) -->
             <dl class="card__meta">
-              <div>
-                <dt>SIREN</dt>
-                <dd>418 256 391</dd>
-              </div>
-              <div>
-                <dt>SIRET (siège)</dt>
-                <dd>418 256 391 00057</dd>
-              </div>
-              <div>
-                <dt>Localisation</dt>
-                <dd>27 rue de Roubaix, 59000 Lille</dd>
-              </div>
+              <div><dt>SIREN</dt><dd>418 256 391</dd></div>
+              <div><dt>SIRET (siège)</dt><dd>418 256 391 00057</dd></div>
+              <div><dt>Localisation</dt><dd>27 rue de Roubaix, 59000 Lille</dd></div>
             </dl>
             <!-- Description en texte libre, générée par l'IA à partir des sources -->
             <p class="card__desc">
@@ -182,7 +177,7 @@
                  ============================================================ -->
             <div class="card__sources">
               <div class="card__sources-label">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                <img src="icons/document.svg" alt="" />
                 Sources — 4
               </div>
               <div class="card__sources-list">
@@ -202,23 +197,14 @@
                 <h3 class="card__name">Cabinet Verley &amp; Associés</h3>
               </div>
               <button class="card__action">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <img src="icons/bookmark.svg" alt="" />
                 Sauvegarder
               </button>
             </div>
             <dl class="card__meta">
-              <div>
-                <dt>SIREN</dt>
-                <dd>504 871 220</dd>
-              </div>
-              <div>
-                <dt>SIRET (siège)</dt>
-                <dd>504 871 220 00018</dd>
-              </div>
-              <div>
-                <dt>Localisation</dt>
-                <dd>105 boulevard de la Liberté, 59800 Lille</dd>
-              </div>
+              <div><dt>SIREN</dt><dd>504 871 220</dd></div>
+              <div><dt>SIRET (siège)</dt><dd>504 871 220 00018</dd></div>
+              <div><dt>Localisation</dt><dd>105 boulevard de la Liberté, 59800 Lille</dd></div>
             </dl>
             <p class="card__desc">
               Structure indépendante créée en 2008 par d'anciens associés du barreau de Lille,
@@ -228,7 +214,7 @@
             </p>
             <div class="card__sources">
               <div class="card__sources-label">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                <img src="icons/document.svg" alt="" />
                 Sources — 3
               </div>
               <div class="card__sources-list">
@@ -247,23 +233,14 @@
                 <h3 class="card__name">Fidal — Bureau de Lille</h3>
               </div>
               <button class="card__action">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <img src="icons/bookmark.svg" alt="" />
                 Sauvegarder
               </button>
             </div>
             <dl class="card__meta">
-              <div>
-                <dt>SIREN</dt>
-                <dd>525 031 522</dd>
-              </div>
-              <div>
-                <dt>SIRET (établissement Lille)</dt>
-                <dd>525 031 522 02914</dd>
-              </div>
-              <div>
-                <dt>Localisation</dt>
-                <dd>Tour Lilleurope, 11 Parvis de Rotterdam, 59777 Lille</dd>
-              </div>
+              <div><dt>SIREN</dt><dd>525 031 522</dd></div>
+              <div><dt>SIRET (établissement Lille)</dt><dd>525 031 522 02914</dd></div>
+              <div><dt>Localisation</dt><dd>Tour Lilleurope, 11 Parvis de Rotterdam, 59777 Lille</dd></div>
             </dl>
             <p class="card__desc">
               Bureau lillois du premier cabinet d'avocats d'affaires français. Effectif local
@@ -274,7 +251,7 @@
             </p>
             <div class="card__sources">
               <div class="card__sources-label">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                <img src="icons/document.svg" alt="" />
                 Sources — 5
               </div>
               <div class="card__sources-list">
@@ -295,23 +272,14 @@
                 <h3 class="card__name">SELARL Carbonnier Lamaze Rasle &amp; Associés</h3>
               </div>
               <button class="card__action">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <img src="icons/bookmark.svg" alt="" />
                 Sauvegarder
               </button>
             </div>
             <dl class="card__meta">
-              <div>
-                <dt>SIREN</dt>
-                <dd>489 217 660</dd>
-              </div>
-              <div>
-                <dt>SIRET (siège)</dt>
-                <dd>489 217 660 00024</dd>
-              </div>
-              <div>
-                <dt>Localisation</dt>
-                <dd>4 place Louise de Bettignies, 59000 Lille</dd>
-              </div>
+              <div><dt>SIREN</dt><dd>489 217 660</dd></div>
+              <div><dt>SIRET (siège)</dt><dd>489 217 660 00024</dd></div>
+              <div><dt>Localisation</dt><dd>4 place Louise de Bettignies, 59000 Lille</dd></div>
             </dl>
             <p class="card__desc">
               Cabinet pluridisciplinaire indépendant, 18 collaborateurs. Dominante en droit
@@ -321,7 +289,7 @@
             </p>
             <div class="card__sources">
               <div class="card__sources-label">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                <img src="icons/document.svg" alt="" />
                 Sources — 3
               </div>
               <div class="card__sources-list">
@@ -340,23 +308,14 @@
                 <h3 class="card__name">Cabinet Lextenso Avocats</h3>
               </div>
               <button class="card__action">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <img src="icons/bookmark.svg" alt="" />
                 Sauvegarder
               </button>
             </div>
             <dl class="card__meta">
-              <div>
-                <dt>SIREN</dt>
-                <dd>812 449 037</dd>
-              </div>
-              <div>
-                <dt>SIRET (siège)</dt>
-                <dd>812 449 037 00012</dd>
-              </div>
-              <div>
-                <dt>Localisation</dt>
-                <dd>62 rue Nationale, 59000 Lille</dd>
-              </div>
+              <div><dt>SIREN</dt><dd>812 449 037</dd></div>
+              <div><dt>SIRET (siège)</dt><dd>812 449 037 00012</dd></div>
+              <div><dt>Localisation</dt><dd>62 rue Nationale, 59000 Lille</dd></div>
             </dl>
             <p class="card__desc">
               Cabinet de petite structure (3 avocats) fondé en 2015, positionné sur le
@@ -366,7 +325,7 @@
             </p>
             <div class="card__sources">
               <div class="card__sources-label">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M9 16h6M9 8h6M5 5v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/></svg>
+                <img src="icons/document.svg" alt="" />
                 Sources — 2
               </div>
               <div class="card__sources-list">
@@ -384,12 +343,13 @@
         <div style="display:flex; justify-content:center; margin-top: 32px;">
           <button class="ghost-btn" style="padding: 12px 22px; font-size: 13.5px;">
             Afficher les 7 résultats restants
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            <img src="icons/chevron-down.svg" alt="" />
           </button>
         </div>
 
       </div>
     </main>
+
   </div>
 </body>
 </html>

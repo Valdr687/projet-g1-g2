@@ -1,0 +1,117 @@
+/* ============================================================
+   PROMPT — Champ de saisie (textarea + outils + bouton envoyer).
+   ============================================================ */
+
+.prompt {
+  width: 100%;
+  max-width: var(--maxw-content);
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 24px 60px -20px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(120, 160, 220, 0.06);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.prompt:focus-within {
+  border-color: var(--border-3);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 24px 60px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 3px rgba(120, 160, 220, 0.10);
+}
+
+.prompt__input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  resize: none;
+  color: var(--text-1);
+  font-size: 16px;
+  line-height: 1.5;
+  padding: 8px 6px;
+  min-height: 28px;
+  max-height: 220px;
+}
+
+.prompt__input::placeholder {
+  color: var(--text-3);
+}
+
+.prompt__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* --- Boutons outils (Filtres, Joindre…) --- */
+
+.prompt__tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: 12.5px;
+  border: 1px solid var(--border-1);
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.tool-btn:hover {
+  background: var(--bg-3);
+  color: var(--text-1);
+  border-color: var(--border-2);
+}
+
+.tool-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.tool-btn.is-on {
+  background: var(--accent-soft);
+  color: var(--text-1);
+  border-color: transparent;
+}
+
+/* --- Bouton envoyer (rond blanc) --- */
+
+.send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--text-1);
+  color: var(--bg-0);
+  display: grid;
+  place-items: center;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.send-btn:hover {
+  transform: scale(1.04);
+}
+
+.send-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

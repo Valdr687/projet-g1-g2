@@ -1,0 +1,43 @@
+/* ============================================================
+   VARIABLES — Modifier ici suffit pour changer tout le thème.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap');
+
+:root {
+  /* ---------- Surfaces (du plus sombre au plus clair) ---------- */
+  --bg-0: #07080a;
+  --bg-1: #0d0f12;
+  --bg-2: #14171c;
+  --bg-3: #1c2027;
+  --bg-4: #262b33;
+
+  /* ---------- Bordures (blanc + transparence) ---------- */
+  --border-1: rgba(255, 255, 255, 0.06);
+  --border-2: rgba(255, 255, 255, 0.10);
+  --border-3: rgba(255, 255, 255, 0.16);
+
+  /* ---------- Texte (du plus visible au plus discret) ---------- */
+  --text-1: #f4f5f7;
+  --text-2: #c4c8d0;
+  --text-3: #8a8f99;
+  --text-4: #5b606a;
+
+  /* ---------- Accent bleu ---------- */
+  --accent: oklch(0.78 0.10 245);
+  --accent-soft: oklch(0.78 0.10 245 / 0.18);
+  --accent-glow: oklch(0.55 0.18 250 / 0.45);
+
+  /* ---------- Polices ---------- */
+  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-ui: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  /* ---------- Dimensions & arrondis ---------- */
+  --sidebar-w: 72px;
+  --maxw-content: 880px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+}

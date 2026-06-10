@@ -1,0 +1,139 @@
+/* ============================================================
+   LOADING — Étapes du pipeline + skeletons d'attente.
+   ============================================================ */
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* --- Étapes du pipeline RAG --- */
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 22px 26px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  color: var(--text-3);
+  font-size: 14px;
+  position: relative;
+}
+
+.step + .step {
+  border-top: 1px solid var(--border-1);
+}
+
+.step__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-3);
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Étape terminée : case cochée blanche */
+.step.is-done .step__dot {
+  border-color: var(--text-1);
+  background: var(--text-1);
+}
+
+.step.is-done .step__dot::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid var(--bg-0);
+  border-bottom: 1.5px solid var(--bg-0);
+  transform: rotate(-45deg) translate(0px, -1px);
+}
+
+/* Étape en cours : point bleu pulsant */
+.step.is-active .step__dot {
+  border-color: var(--accent);
+}
+
+.step.is-active .step__dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: pulse 1.6s ease-out infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 var(--accent-glow); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+
+.step.is-done  { color: var(--text-2); }
+.step.is-active { color: var(--text-1); }
+
+.step__label {
+  flex: 1;
+}
+
+.step__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-4);
+  letter-spacing: 0.06em;
+}
+
+/* --- Skeletons (placeholders animés) --- */
+
+.skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skeleton-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.sk {
+  height: 12px;
+  background: var(--bg-3);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.sk.w-50 { width: 50%; }
+.sk.w-30 { width: 30%; }
+.sk.w-80 { width: 80%; }
+.sk.w-90 { width: 90%; }
+.sk.h-20 { height: 20px; }

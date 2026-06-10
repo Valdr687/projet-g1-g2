@@ -1,0 +1,20 @@
+/* ============================================================
+   VAUBAN AI — Point d'entrée CSS
+   Importe tous les modules de style dans l'ordre.
+   ============================================================ */
+
+@import "variables.css";
+@import "reset.css";
+@import "icons.css";
+@import "layout.css";
+@import "sidebar.css";
+@import "topbar.css";
+@import "hero.css";
+@import "prompt.css";
+@import "suggestions.css";
+@import "page.css";
+@import "synthesis.css";
+@import "cards.css";
+@import "loading.css";
+@import "history.css";
+@import "main.css";

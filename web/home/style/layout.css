@@ -1,0 +1,16 @@
+/* ============================================================
+   LAYOUT — Grille principale : sidebar fixe + contenu élastique.
+   ============================================================ */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+.main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
