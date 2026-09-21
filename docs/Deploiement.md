@@ -1,30 +1,31 @@
-# Playbooks Ansible
+# Déploiement
+
+## Introduction
+
+Ce document vise à détailler le process de déploiement du service. Il détaille les prérequis et les étapes nécessaires.
 
 ## Prérequis
 
-Le guide suivant est prévu pour Linux. Il est possible d'utiliser WSL, mais cela n'est ni testé ni recommandé.
+### Client
 
 Pour la machine cliente, les prérequis sont les suivants :
 - `just` : pour gérer et exécuter les commandes utiles (comme l'installation des dépendances).
 - `figlet` et `lolcat-c` : pour générer l'art ASCII utilisé dans la bannière MOTD.
 - une clé SSH (Github a un bon guide pour cela : [Creating SSH keys - GitHub Docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent))
 
-Pour installer ces outils sous Debian/Ubuntu, vous pouvez exécuter la commande suivante :
-```sh
-sudo apt install just figlet lolcat-c
-```
+<details>
+<summary>Installer les dépendances</summary>
 
-Ou sous Fedora :
+| Distro        | Command                                                                            |
+|---------------|------------------------------------------------------------------------------------|
+| Fedora        | `sudo dnf install just figlet lolcat-c`                                            |
+| Ubuntu/Debian | `sudo apt install just figlet lolcat-c`                                            |
+</details>
 
-```sh
-sudo dnf install just figlet lolcat-c
-```
+### Serveur
 
 Sur les serveurs gérés :
 - Un accès SSH avec une clé SSH configurée (par exemple, Proxmox permet d'ajouter une clé SSH lors de la création d'une instance).
-
-Pour développer sur votre ordinateur :
-- **Recommandé :** Visual Studio Code avec l'extension [`Ansible`][ansible-vscode-extension].
 
 ## Utilisation
 
@@ -57,18 +58,35 @@ Pour configurer votre inventaire Ansible, vous pouvez utiliser le fichier d'exem
 just venv
 ```
 
-C'est tout pour cette partie ! La suite des instructions se trouve dans le [README principal](../README.md).
+#### Étapes de déploiement
 
+Le déploiement s'effectue depuis le dossier `ansible` en utilisant les recettes `just` :
+
+1. **Création de l'utilisateur Ansible :**
+   Assurez-vous d'abord que votre fichier [hosts](./ansible/hosts) pointe vers votre serveur avec l'utilisateur `root` (`ansible_user=root`).
+   Depuis le dossier `ansible`, exécutez la commande suivante :
+   ```sh
+   cd ansible && just playbook-create-ansible-user
+   ```
+
+2. **Configuration :**
+   Éditez le fichier [hosts](./ansible/hosts) et remplacez l'utilisateur `root` par `ansible` (`ansible_user=ansible`).
+
+3. **Déploiement final :**
+   Relancez la commande pour déployer l'infrastructure :
+   ```sh
+   just playbook-deploy-infra
+   ```
+   
 ## Liens utiles
 
-  - [Documentation Ansible][ansible-docs]
-  - [Liste de tous les modules Ansible][ansible-list-of-modules]
-  - [Ansible-lint][ansible-lint]
+- [Documentation Ansible][ansible-docs]
+- [Liste de tous les modules Ansible][ansible-list-of-modules]
+- [Ansible-lint][ansible-lint]
 
 [ansible-docs]: https://docs.ansible.com/ansible/latest/index.html
 [ansible-list-of-modules]: https://docs.ansible.com/ansible/latest/collections/all_plugins.html
 [ansible-cmdb]: https://github.com/fboender/ansible-cmdb
 [ansible-lint]: https://ansible.readthedocs.io/projects/lint/
-[ansible-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=redhat.ansible
 [just-installation]: https://just.systems/man/en/packages.html
 [just-manual]: https://just.systems/man/en/
