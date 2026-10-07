@@ -14,6 +14,7 @@ from .schemas import (
     GroupPublic,
     GroupCreate,
 )
+from config import settings
 from database.db import SessionDep
 
 # Security
@@ -26,9 +27,14 @@ router = APIRouter()
 
 @router.post("/users/create", response_model=UserPublic)
 def create_user(user: UserCreate, session: SessionDep):
-    """Public registration endpoint. Creates a user with default settings."""
+    """Public registration endpoint. Creates a user with default settings.
+
+    When ACCOUNT_VALIDATION is on, the account cannot be used until an admin validates it."""
     hashed_password = get_password_hash(user.password)
-    extra_data = {"hashed_password": hashed_password}
+    extra_data = {
+        "hashed_password": hashed_password,
+        "validated": not settings.ACCOUNT_VALIDATION,
+    }
     db_user = User.model_validate(user, update=extra_data)
     try:
         session.add(db_user)
@@ -56,9 +62,13 @@ def read_users(
     current_user: AdminUser,
     offset: int = 0,
     limit: Annotated[int, Query(le=100)] = 100,
+    validated: bool | None = None,
 ):
-    """List all users (admin only)."""
-    users = session.exec(select(User).offset(offset).limit(limit)).all()
+    """List all users (admin only). `validated=false` lists the accounts waiting for validation."""
+    statement = select(User)
+    if validated is not None:
+        statement = statement.where(User.validated == validated)
+    users = session.exec(statement.offset(offset).limit(limit)).all()
     return users
 
 
@@ -92,6 +102,19 @@ def update_user(
         session.rollback()
         raise HTTPException(status_code=409, detail="Username or email already exists")
     return user_db
+
+
+@router.post("/users/{user_id}/validate", response_model=UserPublic)
+def validate_user(user_id: UUID, session: SessionDep, current_user: AdminUser):
+    """Validate a pending account so its owner can log in (admin only)."""
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.validated = True
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
 
 
 @router.delete("/users/{user_id}")

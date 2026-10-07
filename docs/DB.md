@@ -27,9 +27,11 @@ erDiagram
         uuid id PK
         string username UK
         string email UK
-        string full_name
+        string name
+        string surname
         string hashed_password
         boolean disabled
+        boolean validated
     }
 
     GROUP {
@@ -51,9 +53,21 @@ erDiagram
         datetime created_at
     }
 
+    QUOTAPLAN {
+        int id PK
+        int limit
+        int reset_days
+    }
+
+    INSTANCECONFIG {
+        int id PK
+        string name
+        string description
+        string icon
+    }
+
     QUOTA {
         uuid user_id PK,FK
-        int limit
         int utilisation
         date reset_date
     }
@@ -115,9 +129,11 @@ Identité et authentification d'un utilisateur.
 | **`id`** | `UUID` | `PRIMARY KEY` | Identifiant unique généré (`uuid4()`). |
 | **`username`** | `VARCHAR` | `UNIQUE`, `NOT NULL`, `INDEX` | Nom d'utilisateur, sert d'identifiant de connexion (3 à 32 caractères). |
 | **`email`** | `VARCHAR` | `UNIQUE`, `NOT NULL`, `INDEX` | Adresse email. |
-| **`full_name`** | `VARCHAR` | `NOT NULL` | Nom complet (1 à 100 caractères). |
+| **`name`** | `VARCHAR` | `NOT NULL` | Prénom (1 à 100 caractères). |
+| **`surname`** | `VARCHAR` | `NOT NULL` | Nom de famille (1 à 100 caractères). |
 | **`hashed_password`** | `VARCHAR` | `NOT NULL` | Hash du mot de passe (argon2). |
 | **`disabled`** | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` | Compte désactivé par un administrateur. |
+| **`validated`** | `BOOLEAN` | `NOT NULL`, `DEFAULT TRUE` | `FALSE` tant que le compte attend la validation d'un administrateur (réglage `ACCOUNT_VALIDATION`). |
 
 #### Table `group`
 
@@ -154,14 +170,23 @@ Jetons de rafraîchissement émis à la connexion. Seul le hash du jeton est sto
 
 ### 2.2 Quotas — `api/quota/schemas.py`
 
+#### Table `quotaplan`
+
+Plan de quota commun à tous les utilisateurs. La table ne contient qu'une ligne (`id = 1`), créée à la première utilisation à partir des réglages `QUOTA_LIMIT` et `QUOTA_RESET_DAYS`, puis modifiable par un administrateur.
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| **`id`** | `INTEGER` | `PRIMARY KEY` | Toujours 1. |
+| **`limit`** | `INTEGER` | `NOT NULL` | Nombre maximal de recherches par utilisateur sur une période. |
+| **`reset_days`** | `INTEGER` | `NOT NULL` | Durée d'une période, en jours. |
+
 #### Table `quota`
 
-Quota d'un utilisateur sur la période en cours. La ligne est créée à la première utilisation, avec la limite `QUOTA_LIMIT`. Quand `reset_date` est atteinte, la consommation repart de zéro pour `QUOTA_RESET_DAYS` jours.
+Consommation d'un utilisateur sur la période en cours. La ligne est créée à la première utilisation. Quand `reset_date` est atteinte, la consommation repart de zéro pour une nouvelle période.
 
 | Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
 | **`user_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (user.id) ON DELETE CASCADE` | Utilisateur concerné. |
-| **`limit`** | `INTEGER` | `NOT NULL` | Nombre maximal de recherches sur la période. |
 | **`utilisation`** | `INTEGER` | `NOT NULL`, `DEFAULT 0` | Recherches consommées sur la période en cours. |
 | **`reset_date`** | `DATE` | `NOT NULL` | Date de remise à zéro. |
 
@@ -235,6 +260,21 @@ Métadonnées des documents d'un utilisateur. Le contenu des fichiers n'est pas 
 | **`icon`** | `VARCHAR` | `NOT NULL`, défaut `'document'` | Nom de l'icône associée. |
 | **`generated`** | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` | `TRUE` si produit par le système, `FALSE` si ajouté par l'utilisateur. |
 | **`created_at`** | `DATETIME` | `NOT NULL` | Date d'ajout. |
+
+---
+
+### 2.5 Administration — `api/admin/schemas.py`
+
+#### Table `instanceconfig`
+
+Configuration globale de l'instance, lisible par tous et modifiable par un administrateur. La table ne contient qu'une ligne (`id = 1`), créée à la première lecture avec les valeurs par défaut.
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| **`id`** | `INTEGER` | `PRIMARY KEY` | Toujours 1. |
+| **`name`** | `VARCHAR` | `NOT NULL`, défaut `'Vauban'` | Nom affiché de l'instance. |
+| **`description`** | `VARCHAR` | `NOT NULL` | Texte de présentation. |
+| **`icon`** | `VARCHAR` | `NOT NULL`, défaut `'/favicon.svg'` | Chemin ou URL de l'icône. |
 
 ---
 

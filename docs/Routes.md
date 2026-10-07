@@ -16,15 +16,18 @@ Un utilisateur connecté envoie son jeton d'accès dans l'en-tête `Authorizatio
 
 | Méthode | Route | Accès | Description |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/account/users/create` | 🌐 | Inscription (`username`, `email`, `full_name`, `password`). |
+| `POST` | `/account/users/create` | 🌐 | Inscription (`username`, `email`, `name`, `surname`, `password`). |
 | `POST` | `/account/login` | 🌐 | Connexion. Limité à 5 appels par minute. |
 | `POST` | `/account/token/refresh` | 🌐 | Échange un jeton de rafraîchissement contre une nouvelle paire de jetons. Limité à 10 appels par minute. |
 | `POST` | `/account/logout` | 🔒 | Révoque le jeton de rafraîchissement fourni. |
 | `POST` | `/account/change-password` | 🔒 | Change son mot de passe (l'ancien est demandé). |
 | `GET` | `/account/users/me` | 🔒 | Profil de l'utilisateur connecté. |
 | `GET` | `/account/quota` | 🔒 | Quota de l'utilisateur connecté et historique journalier. |
+| `GET` | `/config` | 🌐 | Nom, description et icône de l'instance. |
 
 `/account/login` attend un **formulaire** (`application/x-www-form-urlencoded`) avec les champs `username` et `password`, pas du JSON. L'identifiant est le nom d'utilisateur, pas l'email. La réponse contient `access_token` (30 minutes par défaut), `refresh_token` (7 jours) et `token_type`.
+
+**Validation des comptes.** Avec le réglage `ACCOUNT_VALIDATION=true` (désactivé par défaut), un nouveau compte est créé avec `validated: false` et `/account/login` lui répond `403` tant qu'un administrateur ne l'a pas validé.
 
 ### 1.2 Conversations et recherche
 
@@ -73,27 +76,23 @@ Seules les métadonnées sont enregistrées : l'envoi et le stockage du fichier 
 
 | Méthode | Route | Accès | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/account/users/` | 🛡️ | Liste des utilisateurs (`offset`, `limit`). |
+| `GET` | `/account/users/` | 🛡️ | Liste des utilisateurs (`offset`, `limit`). Avec `validated=false` : les comptes en attente de validation. |
 | `GET` | `/account/users/{id}` | 🛡️ | Un utilisateur. |
 | `PATCH` | `/account/users/{id}` | 🛡️ | Modifie un profil ou désactive un compte. |
+| `POST` | `/account/users/{id}/validate` | 🛡️ | Valide un compte en attente. |
 | `DELETE` | `/account/users/{id}` | 🛡️ | Supprime un utilisateur (pas son propre compte). |
 | `POST` | `/account/groups/` | 🛡️ | Crée un groupe. |
 | `GET` | `/account/groups/` | 🛡️ | Liste des groupes. |
 | `POST` | `/account/users/{id}/groups/{group_id}` | 🛡️ | Ajoute un utilisateur à un groupe. |
 | `GET` | `/account/users/{id}/quota` | 🛡️ | Quota d'un utilisateur. |
-| `PATCH` | `/account/users/{id}/quota` | 🛡️ | Change la limite d'un utilisateur (`limit`). |
 | `POST` | `/account/users/{id}/quota/reset` | 🛡️ | Remet la consommation à zéro et démarre une nouvelle période. |
+| `GET` | `/admin/quotas` | 🛡️ | Plan de quota commun à tous les utilisateurs (`limit`, `reset_days`). |
+| `PATCH` | `/admin/quotas` | 🛡️ | Modifie le plan de quota. |
+| `PATCH` | `/admin/config` | 🛡️ | Modifie la configuration de l'instance (`name`, `description`, `icon`). |
+
+Le plan de quota est unique : la nouvelle limite s'applique tout de suite à tous les utilisateurs, la nouvelle durée de période à partir de la prochaine remise à zéro de chacun. Ses valeurs initiales viennent des réglages `QUOTA_LIMIT` et `QUOTA_RESET_DAYS`.
 
 Aucune route ne permet de créer le premier administrateur : il faut ajouter l'utilisateur au groupe `admin` (identifiant 2) directement en base.
-
-### 1.5 Idées de l'ancienne API non reprises
-
-L'ancien dossier `api/` a été remplacé par l'ancien `api bis/` ; il reste consultable dans l'historique Git. Il contenait des ébauches qui n'ont pas été portées :
-
-- une configuration globale de l'instance modifiable par l'administrateur (nom, description, icône) ;
-- un plan de quota unique pour tous les utilisateurs, avec une période de réinitialisation réglable par l'administrateur (aujourd'hui : réglages `QUOTA_LIMIT` et `QUOTA_RESET_DAYS`, et limite modifiable utilisateur par utilisateur) ;
-- la validation des nouveaux comptes par un administrateur ;
-- un profil avec prénom et nom séparés (aujourd'hui : `full_name`).
 
 ---
 
@@ -110,12 +109,4 @@ Le frontend Vue utilise `vue-router` en mode *hash* (les URL sont de la forme `/
 
 La barre latérale commune est dans `components/BarreLaterale.vue` et l'état partagé entre les pages (requête, rapport) dans `etat.js`.
 
-### Ce qui reste à faire pour brancher le frontend sur l'API
-
-Le frontend appelle encore l'ancienne route de démonstration `/api/recherche.php` avec `EventSource`. Pour utiliser l'API FastAPI, il faut :
-
-- ajouter des pages de connexion et d'inscription, conserver les jetons et envoyer l'en-tête `Authorization` ;
-- rediriger vers la connexion quand l'utilisateur n'est pas connecté, et renouveler le jeton d'accès avec `/account/token/refresh` ;
-- dans `ChargementView.vue`, créer une conversation puis lire `/conversations/{id}/messages/stream` avec `fetch` (les événements et le format du rapport sont les mêmes qu'aujourd'hui) ;
-- alimenter `HistoriqueView.vue` avec `GET /conversations/` ;
-- faire pointer le proxy de `app/vite.config.js` vers `http://localhost:8000`, ou appeler l'API directement (elle autorise déjà l'origine `http://localhost:5173`).
+Le frontend appelle encore l'ancienne route de démonstration `/api/recherche.php`. Ce qu'il reste à faire pour le brancher sur l'API est listé dans [todo.md](./todo.md).

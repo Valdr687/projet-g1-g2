@@ -177,6 +177,8 @@ async def get_current_active_user(
 ) -> User:
     if current_user.disabled:
         raise HTTPException(status_code=400, detail="Inactive user")
+    if not current_user.validated:
+        raise HTTPException(status_code=403, detail="Account pending validation")
     return current_user
 
 
@@ -214,12 +216,17 @@ async def login_for_access_token(
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if not user.validated:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account pending validation",
+        )
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     is_admin = any(g.id == 2 for g in user.groups)
     access_token = create_access_token(
         data={
             "sub": user.username,
-            "full_name": user.full_name,
+            "full_name": f"{user.name} {user.surname}",
             "admin": is_admin
         },
         expires_delta=access_token_expires
@@ -247,7 +254,7 @@ async def refresh_access_token(
             detail="Invalid or expired refresh token",
         )
     user = session.get(User, db_token.user_id)
-    if not user or user.disabled:
+    if not user or user.disabled or not user.validated:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive",
@@ -263,7 +270,7 @@ async def refresh_access_token(
     access_token = create_access_token(
         data={
             "sub": user.username,
-            "full_name": user.full_name,
+            "full_name": f"{user.name} {user.surname}",
             "admin": is_admin
         },
         expires_delta=access_token_expires

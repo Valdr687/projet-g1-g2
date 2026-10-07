@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from uuid import UUID
 
 # Import the required schemas
-from .schemas import Quota, QuotaPublic, QuotaUpdate
+from .schemas import Quota, QuotaPublic
 from account.schemas import User
 from database.db import SessionDep
 
@@ -15,7 +15,7 @@ router = APIRouter()
 
 def _to_public(session: SessionDep, quota: Quota) -> QuotaPublic:
     return QuotaPublic(
-        limit=quota.limit,
+        limit=quota_service.get_plan(session).limit,
         utilisation=quota.utilisation,
         reset_date=quota.reset_date,
         history=quota_service.get_history(session, quota.user_id),
@@ -42,22 +42,6 @@ def read_current_user_quota(session: SessionDep, current_user: CurrentUser):
 def read_user_quota(user_id: UUID, session: SessionDep, current_user: AdminUser):
     """Get a specific user's quota (admin only)."""
     return _to_public(session, _get_user_quota(session, user_id))
-
-
-@router.patch("/users/{user_id}/quota", response_model=QuotaPublic)
-def update_user_quota(
-    user_id: UUID,
-    quota: QuotaUpdate,
-    session: SessionDep,
-    current_user: AdminUser,
-):
-    """Change a user's quota limit (admin only)."""
-    quota_db = _get_user_quota(session, user_id)
-    quota_db.limit = quota.limit
-    session.add(quota_db)
-    session.commit()
-    session.refresh(quota_db)
-    return _to_public(session, quota_db)
 
 
 @router.post("/users/{user_id}/quota/reset", response_model=QuotaPublic)

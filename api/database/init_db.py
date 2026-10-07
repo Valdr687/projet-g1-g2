@@ -6,7 +6,8 @@ from database.db import engine
 from account.schemas import User, Group, UserGroupLink, RefreshToken
 from documents.schemas import Document
 from conversations.schemas import Conversation, Message, MessageAttachment
-from quota.schemas import Quota, UsagePoint
+from quota.schemas import Quota, QuotaPlan, UsagePoint
+from admin.schemas import InstanceConfig
 
 
 def create_db_and_tables():

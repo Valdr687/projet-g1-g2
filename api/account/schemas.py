@@ -32,19 +32,23 @@ class GroupCreate(GroupBase):
 class UserBase(SQLModel):
     username: str = Field(index=True, unique=True, min_length=3, max_length=32)
     email: EmailStr = Field(index=True, unique=True)
-    full_name: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=100)  # First name
+    surname: str = Field(min_length=1, max_length=100)
 
 
 class User(UserBase, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     hashed_password: str
     disabled: bool = False
+    # False while the account waits for an admin's validation (see ACCOUNT_VALIDATION)
+    validated: bool = True
     groups: list[Group] = Relationship(back_populates="users", link_model=UserGroupLink)
 
 
 class UserPublic(UserBase):
     id: UUID
     disabled: bool
+    validated: bool
     groups: list[GroupPublic] = []
 
 
@@ -57,7 +61,8 @@ class UserUpdate(SQLModel):
     Password changes are handled by the dedicated /account/change-password endpoint."""
     username: str | None = Field(default=None, min_length=3, max_length=32)
     email: EmailStr | None = None
-    full_name: str | None = Field(default=None, min_length=1, max_length=100)
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    surname: str | None = Field(default=None, min_length=1, max_length=100)
     disabled: bool | None = None
 
 

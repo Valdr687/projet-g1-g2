@@ -3,10 +3,10 @@
 Bienvenue sur le projet ! Ce document présente les prérequis, la configuration de l'environnement de développement et les flux de travail recommandés pour contribuer efficacement.
 
 Le projet s'appuie sur une suite d'outils modernes pour garantir des environnements reproductibles, rapides et simples à prendre en main :
-- **[`mise`](https://mise.jdx.dev/)** : gestionnaire universel de versions d'outils (Node.js, Python, etc.) et de variables d'environnement.
+- **[`mise`](https://mise.jdx.dev/)** : gestionnaire universel de versions d'outils (Node.js, Python, pnpm, etc.) et de variables d'environnement.
 - **[`just`](https://just.systems/)** : lanceur de tâches (*command runner*) moderne et lisible.
 - **[`uv`](https://docs.astral.sh/uv/)** : gestionnaire de paquets et d'environnements virtuels Python ultra-rapide (écrit en Rust).
-- **[`npm`](https://docs.npmjs.com/)** : gestionnaire de paquets JavaScript fourni avec Node.js.
+- **[`pnpm`](https://pnpm.io/)** : gestionnaire de paquets JavaScript performant et économe en espace disque.
 
 ---
 
@@ -29,7 +29,7 @@ Le dépôt est structuré de la manière suivante :
 ```text
 .
 ├── api/              # Backend FastAPI (gestion des dépendances via uv)
-├── app/              # Frontend Vue.js (dépendances via npm)
+├── app/              # Frontend Vue.js (version Node via mise, dépendances via pnpm)
 ├── ansible/          # Recettes d'automatisation et playbooks (gérés avec just et uv)
 ├── docs/             # Documentation détaillée (déploiement, architecture...)
 ├── données/          # Fichiers de données et exports CSV
@@ -61,13 +61,13 @@ eval "$(mise activate bash)"
 eval "$(mise activate zsh)"
 ```
 
-### 2. `just`, `uv` et Node.js
+### 2. `just`, `uv` et `pnpm`
 
 Vous pouvez installer ces outils globalement via `mise` ou via votre gestionnaire de paquets système :
 
 **Via `mise` (recommandé) :**
 ```bash
-mise use -g just uv node
+mise use -g just uv pnpm
 ```
 
 **Ou via vos gestionnaires système :**
@@ -75,13 +75,14 @@ mise use -g just uv node
   ```bash
   sudo apt install just
   curl -LsSf https://astral.sh/uv/install.sh | sh
+  corepack enable && corepack prepare pnpm@latest --activate
   ```
 - **Fedora :**
   ```bash
   sudo dnf install just
   curl -LsSf https://astral.sh/uv/install.sh | sh
+  corepack enable && corepack prepare pnpm@latest --activate
   ```
-  Node.js s'installe depuis [nodejs.org](https://nodejs.org/) ou votre gestionnaire de paquets.
 
 ### 3. Diagnostic et vérification de l'environnement (`mise doctor`)
 
@@ -96,7 +97,7 @@ Vérifiez ensuite que les outils sont directement accessibles :
 mise --version
 just --version
 uv --version
-npm --version
+pnpm --version
 ```
 
 ---
@@ -152,40 +153,60 @@ uv lock --upgrade
 
 ## Frontend Vue (`app/`)
 
-Le frontend est une application [Vue 3](https://vuejs.org/) construite avec Vite, située dans le dossier `app/`. Les dépendances sont gérées avec **`npm`**.
+Le frontend est une application [Vue 3](https://vuejs.org/) construite avec Vite, située dans le dossier `app/`. La version de Node.js est déclarée dans `app/mise.toml` et les dépendances sont gérées avec **`pnpm`**.
 
-### 1. Installer les dépendances
+### 1. Installer Node.js et les dépendances
 
+Placez-vous dans le répertoire `app/` :
 ```bash
 cd app
-npm install
+```
+
+Activez et installez la version de Node.js requise via `mise` :
+```bash
+mise install
+```
+
+Installez les dépendances du projet avec `pnpm` :
+```bash
+pnpm install
 ```
 
 ### 2. Commandes de développement
 
 - **Démarrer le serveur de développement :**
   ```bash
-  npm run dev
+  pnpm dev
   ```
   L'application s'exécute avec Vite et est accessible sur `http://localhost:5173`.
 
 - **Compiler l'application pour la production :**
   ```bash
-  npm run build
+  pnpm build
   ```
 
 - **Prévisualiser le build de production localement :**
   ```bash
-  npm run preview
+  pnpm preview
   ```
 
-### 3. Connexion au backend
+### 3. Gérer les dépendances JavaScript
+
+```bash
+# Ajouter une dépendance
+pnpm add <nom-du-paquet>
+
+# Ajouter une dépendance de développement
+pnpm add -D <nom-du-paquet>
+```
+
+### 4. Connexion au backend
 
 Le frontend n'est pas encore branché sur l'API FastAPI : il appelle toujours l'ancienne route de démonstration `/api/recherche.php`, que le proxy Vite (`app/vite.config.js`) redirige vers `http://localhost:3000`. Pour le faire tourner en l'état, lancez le serveur de démonstration dans un second terminal :
 ```bash
 node web/dev-server.js
 ```
-L'adaptation à l'API (connexion, conversations, flux de recherche) reste à faire ; les routes à utiliser sont décrites dans [docs/Routes.md](./docs/Routes.md).
+L'adaptation à l'API reste à faire : voir [docs/todo.md](./docs/todo.md). Les routes à utiliser sont décrites dans [docs/Routes.md](./docs/Routes.md).
 
 ---
 
@@ -221,7 +242,7 @@ Pour plus de détails sur la procédure complète de déploiement, consultez [do
 
 ## Extensions et IDE recommandés
 
-Pour une expérience de développement optimale avec Visual Studio Code ou Cursor :
+Pour une expérience de développement optimale avec Visual Studio Code :
 
 - **Ansible :** [`Ansible` (Red Hat)][ansible-vscode-extension]
 - **Python / FastAPI :** [`Python` (Microsoft)][python-vscode-extension] et [`Ruff` (Astral)][ruff-vscode-extension]
@@ -250,7 +271,7 @@ Pour une expérience de développement optimale avec Visual Studio Code ou Curso
 
 2. **Vérifier le code localement :**
    - Assurez-vous que l'API fonctionne (`uv run fastapi dev`).
-   - Assurez-vous que le frontend compile et passe les vérifications sans erreur (`npm run build`).
+   - Assurez-vous que le frontend compile et passe les vérifications sans erreur (`pnpm build`).
    - Si vous touchez à Ansible, vérifiez avec `just lint`.
 
 3. **Rédiger des messages de commit clairs :**
