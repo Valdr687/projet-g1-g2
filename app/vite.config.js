@@ -5,10 +5,15 @@ export default defineConfig({
   plugins: [vue()],
 
   server: {
-    // Proxy : redirige les appels /api/* vers le serveur PHP (Docker, port 3000)
-    // Sans cela, le navigateur bloquerait les requêtes (ports différents = CORS)
+    // Proxy : redirige les appels /api/* vers l'API FastAPI (port 8000)
+    // en retirant le préfixe /api, que l'API ne connaît pas.
+    // Le navigateur ne parle ainsi qu'à une seule origine (pas de CORS).
     proxy: {
-      '/api': 'http://localhost:3000'
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        rewrite: (chemin) => chemin.replace(/^\/api/, ''),
+      }
     }
   }
 })

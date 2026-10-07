@@ -1,13 +1,59 @@
 <script setup>
-import { useRouter } from 'vue-router'
+import { ref, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import BarreLaterale from '../components/BarreLaterale.vue'
+import Marque from '../components/Marque.vue'
+import { lireConversation, formaterDate, formaterHeure } from '../api.js'
 
-// On lit les données du rapport depuis l'état partagé.
-// Ces données ont été reçues du backend PHP via SSE et stockées ici
-// par ChargementView quand l'événement "rapport" est arrivé.
-import { rapport } from '../etat.js'
+// Rapport reçu pendant le chargement : il permet d'afficher la page
+// tout de suite, sans attendre la réponse de l'API.
+import { rapport as rapportRecu } from '../etat.js'
 
 const router = useRouter()
+const route = useRoute()
+
+// Le rapport affiché : { synthese: "...", entreprises: [...] }
+const rapport = ref(null)
+
+// Titre (la question posée) et date du rapport
+const titre = ref('')
+const date = ref('')
+
+const chargement = ref(false)
+const erreur = ref('')
+
+// Charge le rapport de la conversation indiquée dans l'adresse (/rapport/<id>)
+async function chargerRapport(id) {
+  rapport.value = null
+  titre.value = ''
+  date.value = ''
+  erreur.value = ''
+  if (!id) return
+
+  // Rapport tout juste reçu par ChargementView
+  if (rapportRecu.value && rapportRecu.value.conversation_id === id) {
+    rapport.value = rapportRecu.value
+  }
+
+  chargement.value = true
+  try {
+    const conversation = await lireConversation(id)
+    titre.value = conversation.name
+
+    // Le rapport est porté par la dernière réponse de la conversation
+    const reponses = conversation.messages.filter((message) => message.report)
+    const derniere = reponses[reponses.length - 1]
+    if (derniere) {
+      rapport.value = derniere.report
+      date.value = formaterDate(derniere.timestamp) + ' · ' + formaterHeure(derniere.timestamp)
+    }
+  } catch (e) {
+    erreur.value = e.message
+  }
+  chargement.value = false
+}
+
+watch(() => route.params.id, chargerRapport, { immediate: true })
 </script>
 
 <template>
@@ -16,7 +62,7 @@ const router = useRouter()
 
     <main class="main-content">
       <header class="topbar">
-        <div class="brand">Vauban<span>·AI</span></div>
+        <Marque />
         <div class="topbar-actions">
           <button class="btn-ghost">
             <img src="/icons/download.svg" alt="" /> Exporter
@@ -27,10 +73,14 @@ const router = useRouter()
         </div>
       </header>
 
-      <!-- Si le rapport n'est pas encore chargé (accès direct à /rapport sans passer par le chargement) -->
+      <!-- Pas de rapport à afficher (chargement, erreur ou accès direct à /rapport) -->
       <div v-if="!rapport" class="page-container">
         <p style="color: var(--text-3); text-align: center; margin-top: 80px;">
-          Aucun rapport disponible. <a href="#" @click.prevent="router.push('/')" style="color: var(--accent);">Lancer une recherche</a>.
+          <template v-if="chargement">Chargement du rapport...</template>
+          <template v-else>
+            {{ erreur || 'Aucun rapport disponible.' }}
+            <a href="#" @click.prevent="router.push('/')" style="color: var(--accent);">Lancer une recherche</a>.
+          </template>
         </p>
       </div>
 
@@ -41,14 +91,10 @@ const router = useRouter()
         <header>
           <div style="display: flex; justify-content: space-between; align-items: flex-start;">
             <div>
-              <div class="text-eyebrow">Rapport · 06.06.2026 · 18:42</div>
-              <h1 class="title-large">Cabinet d'avocat à Lille</h1>
+              <div class="text-eyebrow">Rapport<template v-if="date"> · {{ date }}</template></div>
+              <h1 class="title-large">{{ titre }}</h1>
               <div class="meta-info">
-                <span>France · Hauts-de-France · Lille</span>
-                <span class="meta-dot"></span>
-                <span>5,0 s</span>
-                <span class="meta-dot"></span>
-                <span class="font-mono">{{ rapport.entreprises.length }} résultats / 312 candidats</span>
+                <span class="font-mono">{{ rapport.entreprises.length }} résultats</span>
               </div>
             </div>
             <button class="btn-ghost">
@@ -105,7 +151,7 @@ const router = useRouter()
                 <img src="/icons/document.svg" alt="" /> Sources — {{ entreprise.sources.length }}
               </div>
               <div class="sources-list">
-                <a v-for="source in entreprise.sources" :key="source.num" class="source-pill" href="#">
+                <a v-for="source in entreprise.sources" :key="source.num" class="source-pill" href="#" @click.prevent>
                   <span class="source-num">{{ source.num }}</span>
                   {{ source.label }}
                   <span class="source-domain">{{ source.domaine }}</span>

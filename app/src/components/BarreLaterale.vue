@@ -1,8 +1,16 @@
 <script setup>
+import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { utilisateur, estAdmin } from '../etat.js'
 
 const router = useRouter()
 const route = useRoute()
+
+// Initiale affichée dans l'avatar (prénom de l'utilisateur connecté)
+const initiale = computed(() => {
+  if (!utilisateur.value) return '?'
+  return utilisateur.value.name.charAt(0).toUpperCase()
+})
 </script>
 
 <template>
@@ -27,10 +35,13 @@ const route = useRoute()
       <button class="btn-icon" title="Aide">
         <img src="/icons/help.svg" alt="" />
       </button>
-      <button class="btn-icon" title="Paramètres">
+      <!-- Administration : visible uniquement pour les administrateurs -->
+      <button v-if="estAdmin" class="btn-icon" :class="{ active: route.path === '/admin' }" title="Administration" @click="router.push('/admin')">
         <img src="/icons/settings.svg" alt="" />
       </button>
-      <div class="avatar">Y</div>
+      <button class="avatar" :class="{ active: route.path === '/profil' }" title="Mon profil" @click="router.push('/profil')">
+        {{ initiale }}
+      </button>
     </nav>
   </aside>
 </template>

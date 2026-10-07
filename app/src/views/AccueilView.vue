@@ -2,31 +2,45 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import BarreLaterale from '../components/BarreLaterale.vue'
-import { requete } from '../etat.js'
+import Marque from '../components/Marque.vue'
+import { requete, rapport, instance } from '../etat.js'
 
 const router = useRouter()
 
 // Ce que l'utilisateur a tapé dans le champ de recherche
 const saisie = ref('')
 
-// Message d'erreur affiché si la saisie n'est pas "test"
+// Message d'erreur affiché si la saisie est vide
 const erreur = ref('')
 
+// Suggestions rapides proposées sous le champ de recherche
+const suggestions = [
+  "Cabinet d'avocat à Lille",
+  'Entreprises agro-alimentaires en Corse',
+  'PME industrielles en Occitanie',
+]
+
 function lancerRecherche() {
-  // Vérification : seule la requête "avocats lille" est acceptée pour la démo
-  if (saisie.value.trim().toLowerCase() !== 'avocats lille') {
-    erreur.value = 'Mode démo : tapez "avocats Lille" pour lancer une recherche exemple.'
+  const texte = saisie.value.trim()
+  if (!texte) {
+    erreur.value = 'Décrivez les entreprises que vous cherchez.'
     return
   }
 
   // On efface l'erreur si elle était affichée
   erreur.value = ''
 
-  // On sauvegarde la requête dans l'état partagé
-  requete.value = saisie.value.trim()
+  // On sauvegarde la requête dans l'état partagé et on oublie l'ancien rapport
+  requete.value = texte
+  rapport.value = null
 
-  // On navigue vers la page de chargement
+  // On navigue vers la page de chargement, qui lance la recherche
   router.push('/chargement')
+}
+
+function choisirSuggestion(texte) {
+  saisie.value = texte
+  lancerRecherche()
 }
 </script>
 
@@ -38,7 +52,7 @@ function lancerRecherche() {
       <div class="glow"></div>
 
       <header class="topbar">
-        <div class="brand">Vauban<span>·AI</span></div>
+        <Marque />
         <div class="topbar-actions"></div>
       </header>
 
@@ -46,6 +60,7 @@ function lancerRecherche() {
         <h1 class="home-title">
           <span class="accent">Quelles entreprises cherchez-vous ?</span>
         </h1>
+        <p v-if="instance.description" class="home-description">{{ instance.description }}</p>
 
         <!-- Formulaire de recherche -->
         <form class="search-form home-search" @submit.prevent="lancerRecherche">
@@ -53,7 +68,9 @@ function lancerRecherche() {
             v-model="saisie"
             class="search-input"
             rows="2"
+            maxlength="4000"
             placeholder="Ex. cabinets d'avocats en droit des affaires à Lille, plus de 5 collaborateurs..."
+            @keydown.enter.exact.prevent="lancerRecherche"
           ></textarea>
 
           <!-- Message d'erreur -->
@@ -76,11 +93,15 @@ function lancerRecherche() {
           </div>
         </form>
 
-        <!-- Suggestions rapides (elles lancent aussi le workflow démo) -->
+        <!-- Suggestions rapides -->
         <div class="home-suggestions">
-          <a class="chip" href="#" @click.prevent="saisie = 'avocats Lille'; lancerRecherche()">Cabinet d'avocat à Lille</a>
-          <a class="chip" href="#" @click.prevent="saisie = 'avocats Lille'; lancerRecherche()">Entreprises agro-alimentaires en Corse</a>
-          <a class="chip" href="#" @click.prevent="saisie = 'avocats Lille'; lancerRecherche()">PME industrielles en Occitanie</a>
+          <a
+            v-for="suggestion in suggestions"
+            :key="suggestion"
+            class="chip"
+            href="#"
+            @click.prevent="choisirSuggestion(suggestion)"
+          >{{ suggestion }}</a>
         </div>
       </section>
     </main>

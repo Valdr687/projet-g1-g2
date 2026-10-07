@@ -202,11 +202,12 @@ pnpm add -D <nom-du-paquet>
 
 ### 4. Connexion au backend
 
-Le frontend n'est pas encore branché sur l'API FastAPI : il appelle toujours l'ancienne route de démonstration `/api/recherche.php`, que le proxy Vite (`app/vite.config.js`) redirige vers `http://localhost:3000`. Pour le faire tourner en l'état, lancez le serveur de démonstration dans un second terminal :
+Le frontend appelle l'API FastAPI sous le préfixe `/api`, que le proxy Vite (`app/vite.config.js`) redirige vers `http://localhost:8000`. L'API doit donc tourner dans un second terminal :
 ```bash
-node web/dev-server.js
+cd api
+uv run fastapi dev
 ```
-L'adaptation à l'API reste à faire : voir [docs/todo.md](./docs/todo.md). Les routes à utiliser sont décrites dans [docs/Routes.md](./docs/Routes.md).
+Créez ensuite un compte depuis la page d'inscription du frontend. L'organisation du code et la liste des pages sont décrites dans [app/README.md](./app/README.md), les routes de l'API dans [docs/Routes.md](./docs/Routes.md).
 
 ---
 

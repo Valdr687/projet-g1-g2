@@ -1,21 +1,26 @@
-import { createApp } from 'vue'
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createApp, watchEffect } from 'vue'
 import App from './App.vue'
+import routeur from './routeur.js'
+import { instance } from './etat.js'
+import { chargerInstance } from './api.js'
 import './style/main.css'
 
-import AccueilView from './views/AccueilView.vue'
-import ChargementView from './views/ChargementView.vue'
-import RapportView from './views/RapportView.vue'
-import HistoriqueView from './views/HistoriqueView.vue'
+// Le titre de l'onglet et son icône suivent la configuration de l'instance
+watchEffect(() => {
+  document.title = instance.nom
 
-const router = createRouter({
-  history: createWebHashHistory(),
-  routes: [
-    { path: '/', component: AccueilView },
-    { path: '/chargement', component: ChargementView },
-    { path: '/rapport', component: RapportView },
-    { path: '/historique', component: HistoriqueView },
-  ]
+  if (instance.icone) {
+    let lien = document.querySelector('link[rel="icon"]')
+    if (!lien) {
+      lien = document.createElement('link')
+      lien.rel = 'icon'
+      document.head.appendChild(lien)
+    }
+    lien.href = instance.icone
+  }
 })
 
-createApp(App).use(router).mount('#app')
+// Si l'API ne répond pas, on garde le nom par défaut
+chargerInstance().catch(() => {})
+
+createApp(App).use(routeur).mount('#app')

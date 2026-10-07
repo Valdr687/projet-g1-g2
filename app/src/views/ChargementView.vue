@@ -2,7 +2,9 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import BarreLaterale from '../components/BarreLaterale.vue'
+import Marque from '../components/Marque.vue'
 import { requete, rapport } from '../etat.js'
+import { ErreurApi, creerConversation, supprimerConversation, suivreRecherche } from '../api.js'
 
 const router = useRouter()
 
@@ -29,35 +31,21 @@ const afficherPromptRAG = ref(false)
 // --- Message d'erreur si le backend répond avec une erreur ---
 const erreurMessage = ref('')
 
-// Référence vers la connexion SSE (pour pouvoir la fermer proprement)
-let sourceSSE = null
+// Permet d'interrompre le flux si l'utilisateur quitte la page
+let controleur = null
 let intervalChrono = null
 
-onMounted(() => {
-  // Démarrer le chronomètre
-  const t0 = performance.now()
-  intervalChrono = setInterval(() => {
-    const secondes = (performance.now() - t0) / 1000
-    tempsEcoule.value = secondes.toFixed(1) + ' s'
-  }, 100)
-
-  // Ouvrir la connexion SSE vers le backend PHP
-  // Le proxy Vite redirige /api/* vers http://localhost:3000
-  sourceSSE = new EventSource('/api/recherche.php?requete=' + encodeURIComponent(requete.value))
-
-  // --- Événement : connexion à la base de données établie ---
-  sourceSSE.addEventListener('connexion', (evenement) => {
-    const donnees = JSON.parse(evenement.data)
+// Gestionnaires des événements SSE envoyés par le backend
+const gestionnaires = {
+  // Connexion à la base de données établie
+  connexion(donnees) {
     connexionStatut.value = '✓ Connectée en ' + donnees.temps
-  })
+  },
 
-  // --- Événement : une étape du pipeline est terminée ---
-  sourceSSE.addEventListener('etape', (evenement) => {
-    const donnees = JSON.parse(evenement.data)
+  // Une étape du pipeline est terminée
+  etape(donnees) {
     const index = donnees.num - 1 // num va de 1 à 5, index de 0 à 4
 
-    // Marquer l'étape précédente comme "en attente active" d'abord,
-    // puis la marquer comme terminée et activer la suivante
     etapes.value[index].statut = 'fait'
     etapes.value[index].meta   = donnees.meta
 
@@ -65,45 +53,72 @@ onMounted(() => {
     if (index + 1 < etapes.value.length) {
       etapes.value[index + 1].statut = 'actif'
     }
-  })
+  },
 
-  // --- Événement : le prompt RAG est prêt à être affiché ---
-  sourceSSE.addEventListener('prompt_rag', (evenement) => {
-    const donnees = JSON.parse(evenement.data)
-    promptRAG.value        = donnees.contenu
+  // Le prompt RAG est prêt à être affiché
+  prompt_rag(donnees) {
+    promptRAG.value         = donnees.contenu
     afficherPromptRAG.value = true
-  })
+  },
 
-  // --- Événement : rapport final reçu → rediriger vers la page rapport ---
-  sourceSSE.addEventListener('rapport', (evenement) => {
-    const donnees = JSON.parse(evenement.data)
-
+  // Rapport final reçu → rediriger vers la page rapport
+  rapport(donnees) {
     // Stocker les données dans l'état partagé pour que RapportView puisse les lire
     rapport.value = donnees
+    router.push('/rapport/' + donnees.conversation_id)
+  },
 
-    // Fermer la connexion SSE proprement
-    sourceSSE.close()
-    clearInterval(intervalChrono)
-
-    // Naviguer vers la page de rapport
-    router.push('/rapport')
-  })
-
-  // --- Événement : erreur renvoyée par le backend ---
-  sourceSSE.addEventListener('erreur', (evenement) => {
-    const donnees = JSON.parse(evenement.data)
+  // Erreur renvoyée par le backend pendant la recherche
+  erreur(donnees) {
     erreurMessage.value = donnees.message
-    sourceSSE.close()
-    clearInterval(intervalChrono)
-  })
+  },
+}
 
-  // Activer la première étape dès l'ouverture de la connexion
+onMounted(async () => {
+  // Accès direct à la page sans requête (rechargement par exemple) : retour à l'accueil
+  if (!requete.value) {
+    router.replace('/')
+    return
+  }
+
+  // Démarrer le chronomètre
+  const t0 = performance.now()
+  intervalChrono = setInterval(() => {
+    const secondes = (performance.now() - t0) / 1000
+    tempsEcoule.value = secondes.toFixed(1) + ' s'
+  }, 100)
+
+  // Activer la première étape dès le lancement
   etapes.value[0].statut = 'actif'
+
+  controleur = new AbortController()
+  let conversation = null
+  try {
+    // Chaque recherche a sa propre conversation côté API
+    conversation = await creerConversation()
+    await suivreRecherche(conversation.id, requete.value, gestionnaires, controleur.signal)
+
+    // Le flux s'est terminé sans rapport ni message d'erreur
+    if (!rapport.value && !erreurMessage.value) {
+      erreurMessage.value = "La recherche s'est interrompue avant la fin."
+    }
+  } catch (erreur) {
+    // AbortError : l'utilisateur a quitté la page, rien à afficher
+    if (erreur instanceof ErreurApi) {
+      erreurMessage.value = erreur.message
+      // La question a été refusée (quota épuisé par exemple) :
+      // on ne laisse pas de conversation vide dans l'historique
+      if (conversation) supprimerConversation(conversation.id).catch(() => {})
+    } else if (erreur.name !== 'AbortError') {
+      erreurMessage.value = "La connexion avec l'API a été coupée pendant la recherche."
+    }
+  }
+  clearInterval(intervalChrono)
 })
 
-// Nettoyage : si l'utilisateur quitte la page avant la fin, on ferme la connexion
+// Nettoyage : si l'utilisateur quitte la page avant la fin, on coupe le flux
 onUnmounted(() => {
-  if (sourceSSE) sourceSSE.close()
+  if (controleur) controleur.abort()
   clearInterval(intervalChrono)
 })
 </script>
@@ -114,7 +129,7 @@ onUnmounted(() => {
 
     <main class="main-content" style="overflow-y: auto;">
       <header class="topbar">
-        <div class="brand">Vauban<span>·AI</span></div>
+        <Marque />
         <div class="topbar-actions">
           <button class="btn-ghost" @click="router.push('/')">
             <img src="/icons/stop.svg" alt="" />
@@ -128,10 +143,8 @@ onUnmounted(() => {
         <!-- En-tête de la recherche -->
         <header>
           <div class="text-eyebrow">Requête en cours</div>
-          <h1 class="title-large">Cabinet d'avocat à Lille</h1>
+          <h1 class="title-large">{{ requete }}</h1>
           <div class="meta-info">
-            <span>France · Hauts-de-France · Lille</span>
-            <span class="meta-dot"></span>
             <span>Modèle <i>vauban-rag-v1</i></span>
             <span class="meta-dot"></span>
             <span class="font-mono" style="color: var(--accent);">{{ tempsEcoule }}</span>
@@ -143,6 +156,7 @@ onUnmounted(() => {
         <!-- Message d'erreur (si le backend renvoie une erreur) -->
         <p v-if="erreurMessage" class="erreur-message" style="font-size: 15px; margin-bottom: 24px;">
           {{ erreurMessage }}
+          <a href="#" @click.prevent="router.push('/')" style="color: var(--accent);">Revenir à l'accueil</a>
         </p>
 
         <!-- Section 1 : Connexion à la base de données -->

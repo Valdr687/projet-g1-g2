@@ -98,15 +98,31 @@ Aucune route ne permet de créer le premier administrateur : il faut ajouter l'u
 
 ## 2. Pages du frontend (`app/`)
 
-Le frontend Vue utilise `vue-router` en mode *hash* (les URL sont de la forme `/#/rapport`). Les routes sont déclarées dans `app/src/main.js`.
+Le frontend Vue utilise `vue-router` en mode *hash* (les URL sont de la forme `/#/historique`). Les routes et la protection des pages sont déclarées dans `app/src/routeur.js`.
 
-| Route | Vue | Description |
-| :--- | :--- | :--- |
-| `/` | `views/AccueilView.vue` | Accueil et saisie de la requête. |
-| `/chargement` | `views/ChargementView.vue` | Suivi des 5 étapes de la recherche en temps réel. |
-| `/rapport` | `views/RapportView.vue` | Synthèse et fiches des entreprises trouvées. |
-| `/historique` | `views/HistoriqueView.vue` | Historique des recherches. |
+| Route | Vue | Accès | Description |
+| :--- | :--- | :--- | :--- |
+| `/connexion` | `views/ConnexionView.vue` | 🌐 | Connexion. |
+| `/inscription` | `views/InscriptionView.vue` | 🌐 | Création de compte. |
+| `/` | `views/AccueilView.vue` | 🔒 | Accueil et saisie de la requête. |
+| `/chargement` | `views/ChargementView.vue` | 🔒 | Suivi des 5 étapes de la recherche en temps réel. |
+| `/rapport/:id` | `views/RapportView.vue` | 🔒 | Synthèse et fiches des entreprises de la conversation `id`. |
+| `/historique` | `views/HistoriqueView.vue` | 🔒 | Historique des recherches. |
+| `/profil` | `views/ProfilView.vue` | 🔒 | Profil, quota et historique de consommation. |
+| `/admin` | `views/AdminView.vue` | 🛡️ | Comptes en attente, utilisateurs, plan de quota, configuration. |
 
-La barre latérale commune est dans `components/BarreLaterale.vue` et l'état partagé entre les pages (requête, rapport) dans `etat.js`.
+Un visiteur non connecté est renvoyé vers `/connexion`, puis ramené à la page demandée une fois connecté. Un utilisateur qui n'est pas administrateur est renvoyé de `/admin` vers l'accueil.
 
-Le frontend appelle encore l'ancienne route de démonstration `/api/recherche.php`. Ce qu'il reste à faire pour le brancher sur l'API est listé dans [todo.md](./todo.md).
+Tous les appels à l'API passent par `app/src/api.js`, qui conserve les jetons, ajoute l'en-tête `Authorization` et renouvelle le jeton d'accès. L'état partagé entre les pages (requête, rapport, utilisateur, instance) est dans `etat.js`, la barre latérale commune dans `components/BarreLaterale.vue`.
+
+Correspondance entre les pages et les routes de l'API :
+
+| Page | Routes de l'API |
+| :--- | :--- |
+| Connexion, inscription | `/account/login`, `/account/users/create` |
+| Toutes les pages | `/config`, `/account/users/me`, `/account/token/refresh` |
+| Chargement | `POST /conversations/`, `POST /conversations/{id}/messages/stream` |
+| Rapport | `GET /conversations/{id}` |
+| Historique | `GET /conversations/`, `DELETE /conversations/{id}` |
+| Profil | `/account/quota`, `/account/logout` |
+| Administration | `/account/users/...`, `/admin/quotas`, `/admin/config` |
