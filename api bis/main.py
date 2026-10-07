@@ -11,6 +11,9 @@ from database.init_db import create_db_and_tables
 # Import routers
 from service import security
 from account import routers as account_router
+from quota import routers as quota_router
+from conversations import routers as conversations_router
+from documents import routers as documents_router
 
 # Import shared rate limiter
 from config import limiter
@@ -41,3 +44,6 @@ app.add_middleware(
 # Include routers
 app.include_router(security.router, tags=["security"])
 app.include_router(account_router.router, prefix="/account", tags=["account"])
+app.include_router(quota_router.router, prefix="/account", tags=["quota"])
+app.include_router(conversations_router.router, prefix="/conversations", tags=["conversations"])
+app.include_router(documents_router.router, prefix="/documents", tags=["documents"])

@@ -4,6 +4,9 @@ from database.db import engine
 
 # Import all models so SQLModel registers their tables before creating them
 from account.schemas import User, Group, UserGroupLink, RefreshToken
+from documents.schemas import Document
+from conversations.schemas import Conversation, Message, MessageAttachment
+from quota.schemas import Quota, UsagePoint
 
 
 def create_db_and_tables():
