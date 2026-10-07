@@ -1,47 +1,94 @@
 from datetime import datetime, timezone
 from enum import Enum
-from uuid import UUID, uuid4
-from pydantic import BaseModel, Field
+from sqlmodel import Column, Field, JSON, Relationship, SQLModel
+from pydantic import BaseModel, NaiveDatetime
+from uuid import uuid4, UUID
 
-from documents.schemas import File
+from documents.schemas import Document, DocumentPublic
 
-
-# Rôle / Type du message (envoyé par l'utilisateur ou reçu du système)
-class TypeMessage(str, Enum):
-    sent = "sent"
-    received = "received"
+DEFAULT_CONVERSATION_NAME = "Nouvelle conversation"
 
 
-# Propriétés de base d'un message partagées avec la base de données
-class MessageBase(BaseModel):
-    type: TypeMessage
+def _utcnow() -> datetime:
+    """Return current UTC time as a naive datetime (SQLite compatibility)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+# Links messages and their attached documents
+class MessageAttachment(SQLModel, table=True):
+    message_id: UUID = Field(foreign_key="message.id", primary_key=True, ondelete="CASCADE")
+    document_id: UUID = Field(foreign_key="document.id", primary_key=True, ondelete="CASCADE")
+
+
+# Messages definition
+class MessageType(str, Enum):
+    sent = "sent"  # Written by the user
+    received = "received"  # Answer of the system
+
+
+class MessageBase(SQLModel):
+    type: MessageType
     content: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
-# Schéma complet d'un message utilisé dans l'API (avec ses pièces jointes résolues)
-class Message(MessageBase):
-    id: UUID = Field(default_factory=uuid4)
-    attachments: list[File] = Field(default_factory=list)
+class Message(MessageBase, table=True):
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    conversation_id: UUID = Field(foreign_key="conversation.id", index=True, ondelete="CASCADE")
+    timestamp: NaiveDatetime = Field(default_factory=_utcnow, index=True)
+    # Search report attached to an answer: {"synthese": str, "entreprises": [...]}
+    report: dict | None = Field(default=None, sa_column=Column(JSON))
+    conversation: "Conversation" = Relationship(back_populates="messages")
+    attachments: list[Document] = Relationship(link_model=MessageAttachment)
 
 
-# Propriétés de base d'une conversation partagées avec la base de données
-class ConversationBase(BaseModel):
-    name: str = Field(default="Nouvelle conversation")
+class MessagePublic(MessageBase):
+    id: UUID
+    timestamp: NaiveDatetime
+    report: dict | None = None
+    attachments: list[DocumentPublic] = []
 
 
-# Schéma complet d'une conversation utilisé dans l'API (avec historique des messages)
-class Conversation(ConversationBase):
-    id: UUID = Field(default_factory=uuid4)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    messages: list[Message] = Field(default_factory=list)
+class MessageCreate(SQLModel):
+    content: str = Field(min_length=1, max_length=4000)
+    attachments_ids: list[UUID] = []
 
 
-# Schémas pour les requêtes de l'API (création)
-class MessageCreate(BaseModel):
-    content: str
-    attachments_ids: list[UUID] = Field(default_factory=list)
+class MessageExchange(BaseModel):
+    """A user message and the answer of the system."""
+    sent: MessagePublic
+    received: MessagePublic
+
+
+# Conversations definition
+class ConversationBase(SQLModel):
+    name: str = Field(default=DEFAULT_CONVERSATION_NAME, min_length=1, max_length=255)
+
+
+class Conversation(ConversationBase, table=True):
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    user_id: UUID = Field(foreign_key="user.id", index=True, ondelete="CASCADE")
+    created_at: NaiveDatetime = Field(default_factory=_utcnow)
+    updated_at: NaiveDatetime = Field(default_factory=_utcnow)
+    messages: list[Message] = Relationship(
+        back_populates="conversation",
+        cascade_delete=True,
+        sa_relationship_kwargs={"order_by": "Message.timestamp"},
+    )
+
+
+class ConversationPublic(ConversationBase):
+    id: UUID
+    created_at: NaiveDatetime
+    updated_at: NaiveDatetime
+
+
+class ConversationPublicWithMessages(ConversationPublic):
+    messages: list[MessagePublic] = []
 
 
 class ConversationCreate(ConversationBase):
     pass
+
+
+class ConversationUpdate(SQLModel):
+    name: str = Field(min_length=1, max_length=255)

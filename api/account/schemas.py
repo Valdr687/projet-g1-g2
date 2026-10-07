@@ -1,49 +1,79 @@
-from datetime import date
-from typing import Annotated, Literal
-from uuid import UUID
-from pydantic import BaseModel, EmailStr, Field, model_validator
+from datetime import datetime, timezone
+from sqlmodel import Field, Relationship, SQLModel
+from pydantic import BaseModel, EmailStr, NaiveDatetime
+from uuid import uuid4, UUID
 
 
-# Schéma pour un point d'historique de consommation
-class UsagePoint(BaseModel):
-    date: date
-    utilisation: int
+# Links groups and users
+class UserGroupLink(SQLModel, table=True):
+    user_id: UUID | None = Field(default=None, foreign_key="user.id", primary_key=True)
+    group_id: int = Field(default=0, foreign_key="group.id", primary_key=True)
 
 
-# Schéma pour les quotas
-class Quota(BaseModel):
-    limit: int = Field(gt=0, examples=[100])
-    utilisation: int = Field(default=0, ge=0, examples=[5])
-    history: list[UsagePoint] = Field(default_factory=list)
-    reset_date: date
-
-    @model_validator(mode="after")
-    def check_utilisation_not_exceed_limit(self):
-        if self.utilisation > self.limit:
-            raise ValueError("L'utilisation ne peut pas dépasser la limite.")
-        return self
+# Manage groups
+class GroupBase(SQLModel):
+    name: str = Field(index=True, unique=True)
 
 
-# Propriétés de base d'un utilisateur partagées avec la base de données
-class UserBase(BaseModel):
-    name: str
-    surname: str
-    email: EmailStr | str
-    role: str = "user"
+class Group(GroupBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    users: list["User"] = Relationship(back_populates="groups", link_model=UserGroupLink)
 
 
-# Schéma pour la réponse de profil (/me)
-class UserProfile(UserBase):
+class GroupPublic(GroupBase):
+    id: int
+
+
+class GroupCreate(GroupBase):
+    pass
+
+
+# Users definition
+class UserBase(SQLModel):
+    username: str = Field(index=True, unique=True, min_length=3, max_length=32)
+    email: EmailStr = Field(index=True, unique=True)
+    full_name: str = Field(min_length=1, max_length=100)
+
+
+class User(UserBase, table=True):
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    hashed_password: str
+    disabled: bool = False
+    groups: list[Group] = Relationship(back_populates="users", link_model=UserGroupLink)
+
+
+class UserPublic(UserBase):
     id: UUID
-    quota: Quota
+    disabled: bool
+    groups: list[GroupPublic] = []
 
 
-# Schéma pour la requête de connexion (/login)
-class UserLoginRequest(BaseModel):
-    email: EmailStr | str
-    password: str
+class UserCreate(UserBase):
+    password: str = Field(min_length=8, max_length=128)
 
 
-# Schéma pour la requête d'inscription (/register)
-class UserRegisterRequest(UserBase):
-    password: str
+class UserUpdate(SQLModel):
+    """Admin update schema — can modify profile fields and disabled status.
+    Password changes are handled by the dedicated /account/change-password endpoint."""
+    username: str | None = Field(default=None, min_length=3, max_length=32)
+    email: EmailStr | None = None
+    full_name: str | None = Field(default=None, min_length=1, max_length=100)
+    disabled: bool | None = None
+
+
+class PasswordChange(BaseModel):
+    """Authenticated user changes their own password."""
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+# Refresh token storage
+class RefreshToken(SQLModel, table=True):
+    id: UUID = Field(default_factory=uuid4, primary_key=True)
+    token_hash: str = Field(index=True, unique=True)
+    user_id: UUID = Field(foreign_key="user.id")
+    expires_at: NaiveDatetime
+    revoked: bool = False
+    created_at: NaiveDatetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
+    )

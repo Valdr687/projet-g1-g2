@@ -21,7 +21,7 @@ sdist/
 *.spec
 
 # -------------------------------------------------------------
-# Node / SvelteKit / Vite (Frontend app/)
+# Node / Vue / Vite (Frontend app/)
 # -------------------------------------------------------------
 node_modules/
 .svelte-kit/

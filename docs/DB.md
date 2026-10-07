@@ -1,6 +1,10 @@
 # Modèle de Données et Schéma de Base de Données
 
-Ce document décrit la structure de la base de données relationnelle **PostgreSQL** (avec l'extension **`pgvector`**) déduite des schémas Pydantic du projet ([`api/account/schemas.py`](file:///home/thomas/Documents/Code/projet-g1-g2/api/account/schemas.py), [`api/conversations/schemas.py`](file:///home/thomas/Documents/Code/projet-g1-g2/api/conversations/schemas.py), [`api/documents/schemas.py`](file:///home/thomas/Documents/Code/projet-g1-g2/api/documents/schemas.py)).
+Ce document décrit la base de données relationnelle de l'API (`api/`). Les tables sont déclarées avec **SQLModel** dans les fichiers `schemas.py` de chaque module et créées automatiquement au démarrage de l'API (`api/database/init_db.py`).
+
+Par défaut, la base est un fichier **SQLite** (`api/database.db`). Une autre base se configure avec la variable `DATABASE_URL` ; le `compose.yaml` à la racine fournit une instance PostgreSQL (image `pgvector`) pour cet usage, mais le pilote PostgreSQL n'est pas encore dans les dépendances de l'API.
+
+Il n'y a pas d'outil de migration : `create_all` ajoute les tables manquantes mais ne modifie pas une table existante. Après un changement de colonnes, il faut recréer la base ou migrer à la main.
 
 ---
 
@@ -8,34 +12,60 @@ Ce document décrit la structure de la base de données relationnelle **PostgreS
 
 ```mermaid
 erDiagram
-    USERS ||--o{ CONVERSATIONS : "possède"
-    USERS ||--o{ DOCUMENTS : "possède (owner)"
-    USERS ||--o{ USAGE_HISTORY : "consomme"
-    CONVERSATIONS ||--o{ MESSAGES : "contient"
-    MESSAGES ||--o{ MESSAGE_ATTACHMENTS : "référence"
-    DOCUMENTS ||--o{ MESSAGE_ATTACHMENTS : "est joint à"
+    USER ||--o{ USERGROUPLINK : "appartient à"
+    GROUP ||--o{ USERGROUPLINK : "regroupe"
+    USER ||--o{ REFRESHTOKEN : "détient"
+    USER ||--o| QUOTA : "dispose de"
+    USER ||--o{ USAGEPOINT : "consomme"
+    USER ||--o{ CONVERSATION : "possède"
+    USER ||--o{ DOCUMENT : "possède"
+    CONVERSATION ||--o{ MESSAGE : "contient"
+    MESSAGE ||--o{ MESSAGEATTACHMENT : "référence"
+    DOCUMENT ||--o{ MESSAGEATTACHMENT : "est joint à"
 
-    USERS {
+    USER {
         uuid id PK
+        string username UK
         string email UK
+        string full_name
         string hashed_password
-        string name
-        string surname
-        string role
-        int quota_limit
-        int quota_utilisation
-        date quota_reset_date
+        boolean disabled
+    }
+
+    GROUP {
+        int id PK
+        string name UK
+    }
+
+    USERGROUPLINK {
+        uuid user_id PK,FK
+        int group_id PK,FK
+    }
+
+    REFRESHTOKEN {
+        uuid id PK
+        string token_hash UK
+        uuid user_id FK
+        datetime expires_at
+        boolean revoked
         datetime created_at
     }
 
-    USAGE_HISTORY {
+    QUOTA {
+        uuid user_id PK,FK
+        int limit
+        int utilisation
+        date reset_date
+    }
+
+    USAGEPOINT {
         int id PK
         uuid user_id FK
         date date
         int utilisation
     }
 
-    CONVERSATIONS {
+    CONVERSATION {
         uuid id PK
         uuid user_id FK
         string name
@@ -43,25 +73,26 @@ erDiagram
         datetime updated_at
     }
 
-    MESSAGES {
+    MESSAGE {
         uuid id PK
         uuid conversation_id FK
         string type
         text content
         datetime timestamp
+        json report
     }
 
-    DOCUMENTS {
+    DOCUMENT {
         uuid id PK
-        uuid owner FK
+        uuid owner_id FK
         string name
-        bigint size
+        int size
         string icon
         boolean generated
         datetime created_at
     }
 
-    MESSAGE_ATTACHMENTS {
+    MESSAGEATTACHMENT {
         uuid message_id PK,FK
         uuid document_id PK,FK
     }
@@ -71,214 +102,152 @@ erDiagram
 
 ## 2. Spécification détaillée des tables
 
-### 2.1 Table `users`
-*Correspondance schéma : [`UserProfile`](file:///home/thomas/Documents/Code/projet-g1-g2/api/account/schemas.py#L28), [`Quota`](file:///home/thomas/Documents/Code/projet-g1-g2/api/account/schemas.py#L14), [`UserLoginRequest`](file:///home/thomas/Documents/Code/projet-g1-g2/api/account/schemas.py#L38), [`UserRegisterRequest`](file:///home/thomas/Documents/Code/projet-g1-g2/api/account/schemas.py#L44)*
+Les noms de tables sont ceux générés par SQLModel (nom de la classe en minuscules). Toutes les dates et heures sont en UTC, stockées sans fuseau horaire pour rester compatibles avec SQLite.
 
-Stocke les informations d'authentification, d'identité, les rôles et les compteurs de quotas.
+### 2.1 Comptes — `api/account/schemas.py`
 
-| Colonne | Type SQL | Contraintes | Description |
+#### Table `user`
+
+Identité et authentification d'un utilisateur.
+
+| Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
 | **`id`** | `UUID` | `PRIMARY KEY` | Identifiant unique généré (`uuid4()`). |
-| **`email`** | `VARCHAR(255)` | `UNIQUE`, `NOT NULL`, `INDEX` | Adresse email de connexion. |
-| **`hashed_password`** | `VARCHAR(255)` | `NOT NULL` | Hash sécurisé du mot de passe (bcrypt / argon2). |
-| **`name`** | `VARCHAR(100)` | `NOT NULL` | Prénom de l'utilisateur. |
-| **`surname`** | `VARCHAR(100)` | `NOT NULL` | Nom de famille de l'utilisateur. |
-| **`role`** | `VARCHAR(50)` | `NOT NULL`, `DEFAULT 'user'` | Rôle de l'utilisateur (`user`, `admin`). |
-| **`quota_limit`** | `INTEGER` | `NOT NULL`, `DEFAULT 100` | Limite maximale de requêtes/tokens sur la période. |
-| **`quota_utilisation`** | `INTEGER` | `NOT NULL`, `DEFAULT 0` | Consommation actuelle sur la période en cours. |
-| **`quota_reset_date`** | `DATE` | `NOT NULL` | Date de réinitialisation périodique du quota. |
-| **`created_at`** | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT now()` | Date et heure d'inscription. |
+| **`username`** | `VARCHAR` | `UNIQUE`, `NOT NULL`, `INDEX` | Nom d'utilisateur, sert d'identifiant de connexion (3 à 32 caractères). |
+| **`email`** | `VARCHAR` | `UNIQUE`, `NOT NULL`, `INDEX` | Adresse email. |
+| **`full_name`** | `VARCHAR` | `NOT NULL` | Nom complet (1 à 100 caractères). |
+| **`hashed_password`** | `VARCHAR` | `NOT NULL` | Hash du mot de passe (argon2). |
+| **`disabled`** | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` | Compte désactivé par un administrateur. |
 
----
+#### Table `group`
 
-### 2.2 Table `usage_history`
-*Correspondance schéma : [`UsagePoint`](file:///home/thomas/Documents/Code/projet-g1-g2/api/account/schemas.py#L8)*
+Groupes servant de rôles. Trois groupes sont créés au démarrage : `user` (0), `doctor` (1) et `admin` (2). L'appartenance au groupe `admin` donne accès aux routes d'administration.
 
-Historique journalier de consommation par utilisateur pour le suivi et les graphiques de consommation du profil.
-
-| Colonne | Type SQL | Contraintes | Description |
+| Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
-| **`id`** | `SERIAL` (ou `BIGSERIAL`) | `PRIMARY KEY` | Clé primaire auto-incrémentée. |
-| **`user_id`** | `UUID` | `FOREIGN KEY (users.id) ON DELETE CASCADE`, `INDEX` | Référence vers l'utilisateur consommateur. |
-| **`date`** | `DATE` | `NOT NULL` | Date du relevé journalier. |
-| **`utilisation`** | `INTEGER` | `NOT NULL`, `DEFAULT 0` | Nombre d'unités consommées sur cette journée. |
+| **`id`** | `INTEGER` | `PRIMARY KEY` | Identifiant du groupe. |
+| **`name`** | `VARCHAR` | `UNIQUE`, `NOT NULL`, `INDEX` | Nom du groupe. |
 
-> **Contrainte d'unicité :** `UNIQUE (user_id, date)` pour éviter les doublons par jour.
+#### Table `usergrouplink`
+
+Table de liaison plusieurs-à-plusieurs entre utilisateurs et groupes.
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| **`user_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (user.id)` | Utilisateur. |
+| **`group_id`** | `INTEGER` | `PRIMARY KEY`, `FOREIGN KEY (group.id)` | Groupe. |
+
+#### Table `refreshtoken`
+
+Jetons de rafraîchissement émis à la connexion. Seul le hash du jeton est stocké.
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| **`id`** | `UUID` | `PRIMARY KEY` | Identifiant unique. |
+| **`token_hash`** | `VARCHAR` | `UNIQUE`, `NOT NULL`, `INDEX` | Hash SHA-256 du jeton. |
+| **`user_id`** | `UUID` | `FOREIGN KEY (user.id)`, `NOT NULL` | Utilisateur détenteur. |
+| **`expires_at`** | `DATETIME` | `NOT NULL` | Date d'expiration. |
+| **`revoked`** | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` | Jeton révoqué (déconnexion, renouvellement, changement de mot de passe). |
+| **`created_at`** | `DATETIME` | `NOT NULL` | Date d'émission. |
 
 ---
 
-### 2.3 Table `conversations`
-*Correspondance schéma : [`Conversation`](file:///home/thomas/Documents/Code/projet-g1-g2/api/conversations/schemas.py#L23)*
+### 2.2 Quotas — `api/quota/schemas.py`
 
-Représente une session de chat / recherche interactive initiée par un utilisateur.
+#### Table `quota`
 
-| Colonne | Type SQL | Contraintes | Description |
+Quota d'un utilisateur sur la période en cours. La ligne est créée à la première utilisation, avec la limite `QUOTA_LIMIT`. Quand `reset_date` est atteinte, la consommation repart de zéro pour `QUOTA_RESET_DAYS` jours.
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| **`user_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (user.id) ON DELETE CASCADE` | Utilisateur concerné. |
+| **`limit`** | `INTEGER` | `NOT NULL` | Nombre maximal de recherches sur la période. |
+| **`utilisation`** | `INTEGER` | `NOT NULL`, `DEFAULT 0` | Recherches consommées sur la période en cours. |
+| **`reset_date`** | `DATE` | `NOT NULL` | Date de remise à zéro. |
+
+#### Table `usagepoint`
+
+Historique journalier de consommation, pour le suivi affiché dans le profil. Il est conservé lors des remises à zéro du quota.
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| **`id`** | `INTEGER` | `PRIMARY KEY` | Clé primaire auto-incrémentée. |
+| **`user_id`** | `UUID` | `FOREIGN KEY (user.id) ON DELETE CASCADE`, `INDEX` | Utilisateur consommateur. |
+| **`date`** | `DATE` | `NOT NULL` | Jour du relevé. |
+| **`utilisation`** | `INTEGER` | `NOT NULL`, `DEFAULT 0` | Recherches consommées ce jour-là. |
+
+> **Contrainte d'unicité :** `UNIQUE (user_id, date)` pour n'avoir qu'un relevé par jour.
+
+---
+
+### 2.3 Conversations — `api/conversations/schemas.py`
+
+#### Table `conversation`
+
+Session de recherche d'un utilisateur.
+
+| Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
 | **`id`** | `UUID` | `PRIMARY KEY` | Identifiant unique de la conversation. |
-| **`user_id`** | `UUID` | `FOREIGN KEY (users.id) ON DELETE CASCADE`, `INDEX` | Propriétaire de la conversation. |
-| **`name`** | `VARCHAR(255)` | `NOT NULL`, `DEFAULT 'Nouvelle conversation'` | Titre descriptif de la session de chat. |
-| **`created_at`** | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT now()` | Date de création de la session. |
-| **`updated_at`** | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT now()` | Date de la dernière activité (pour tri chronologique). |
+| **`user_id`** | `UUID` | `FOREIGN KEY (user.id) ON DELETE CASCADE`, `INDEX` | Propriétaire de la conversation. |
+| **`name`** | `VARCHAR` | `NOT NULL`, défaut `'Nouvelle conversation'` | Titre. Remplacé par la première question si laissé par défaut. |
+| **`created_at`** | `DATETIME` | `NOT NULL` | Date de création. |
+| **`updated_at`** | `DATETIME` | `NOT NULL` | Date de la dernière activité (tri de l'historique). |
 
----
+#### Table `message`
 
-### 2.4 Table `messages`
-*Correspondance schéma : [`Message`](file:///home/thomas/Documents/Code/projet-g1-g2/api/conversations/schemas.py#L15), [`TypeMessage`](file:///home/thomas/Documents/Code/projet-g1-g2/api/conversations/schemas.py#L10)*
+Messages d'une conversation : question de l'utilisateur ou réponse du système.
 
-Messages individuels échangés dans le cadre d'une conversation (envoyés par l'utilisateur ou générés par le bot/système).
-
-| Colonne | Type SQL | Contraintes | Description |
+| Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
 | **`id`** | `UUID` | `PRIMARY KEY` | Identifiant unique du message. |
-| **`conversation_id`**| `UUID` | `FOREIGN KEY (conversations.id) ON DELETE CASCADE`, `INDEX` | Conversation à laquelle le message est rattaché. |
-| **`type`** | `VARCHAR(20)` | `NOT NULL` | Rôle de l'émetteur : `'sent'` (utilisateur) ou `'received'` (assistant). |
-| **`content`** | `TEXT` | `NOT NULL` | Contenu textuel du message. |
-| **`timestamp`** | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT now()`, `INDEX` | Horodatage exact d'émission/réception. |
+| **`conversation_id`** | `UUID` | `FOREIGN KEY (conversation.id) ON DELETE CASCADE`, `INDEX` | Conversation de rattachement. |
+| **`type`** | `VARCHAR` | `NOT NULL` | `'sent'` (utilisateur) ou `'received'` (système). |
+| **`content`** | `VARCHAR` | `NOT NULL` | Texte du message. Pour une réponse, la synthèse du rapport. |
+| **`timestamp`** | `DATETIME` | `NOT NULL`, `INDEX` | Horodatage du message. |
+| **`report`** | `JSON` | `NULL` | Rapport de recherche complet d'une réponse : `{"synthese": ..., "entreprises": [...]}`. |
+
+Supprimer une conversation supprime ses messages.
+
+#### Table `messageattachment`
+
+Table de liaison plusieurs-à-plusieurs entre les messages et les documents joints.
+
+| Colonne | Type | Contraintes | Description |
+| :--- | :--- | :--- | :--- |
+| **`message_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (message.id) ON DELETE CASCADE` | Message porteur. |
+| **`document_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (document.id) ON DELETE CASCADE` | Document joint. |
 
 ---
 
-### 2.5 Table `documents`
-*Correspondance schéma : [`File`](file:///home/thomas/Documents/Code/projet-g1-g2/api/documents/schemas.py#L6)*
+### 2.4 Documents — `api/documents/schemas.py`
 
-Fichiers indexés, données extraites ou documents générés par l'application (rapports d'entreprises, bilans, exports CSV).
+#### Table `document`
 
-| Colonne | Type SQL | Contraintes | Description |
+Métadonnées des documents d'un utilisateur. Le contenu des fichiers n'est pas stocké pour l'instant.
+
+| Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
 | **`id`** | `UUID` | `PRIMARY KEY` | Identifiant unique du document. |
-| **`owner`** | `UUID` | `FOREIGN KEY (users.id) ON DELETE SET NULL`, `INDEX` | Utilisateur propriétaire du document. |
-| **`name`** | `VARCHAR(255)` | `NOT NULL` | Nom du fichier ou titre du document. |
-| **`size`** | `BIGINT` | `NOT NULL`, `DEFAULT 0` | Taille du fichier en octets (*bytes*). |
-| **`icon`** | `VARCHAR(100)` | `NOT NULL`, `DEFAULT 'document'` | Nom de l'icône associée ou type MIME. |
-| **`generated`** | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` | `TRUE` si généré automatiquement par le système, `FALSE` si uploadé. |
-| **`created_at`** | `TIMESTAMPTZ` | `NOT NULL`, `DEFAULT now()` | Date d'ajout / de génération. |
+| **`owner_id`** | `UUID` | `FOREIGN KEY (user.id) ON DELETE CASCADE`, `INDEX` | Utilisateur propriétaire. |
+| **`name`** | `VARCHAR` | `NOT NULL` | Nom du fichier ou titre du document. |
+| **`size`** | `INTEGER` | `NOT NULL`, `DEFAULT 0` | Taille en octets. |
+| **`icon`** | `VARCHAR` | `NOT NULL`, défaut `'document'` | Nom de l'icône associée. |
+| **`generated`** | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` | `TRUE` si produit par le système, `FALSE` si ajouté par l'utilisateur. |
+| **`created_at`** | `DATETIME` | `NOT NULL` | Date d'ajout. |
 
 ---
 
-### 2.6 Table d'association `message_attachments`
-*Correspondance schéma : [`Message.attachments: list[File]`](file:///home/thomas/Documents/Code/projet-g1-g2/api/conversations/schemas.py#L20)*
+## 3. Organisation du code
 
-Table de liaison plusieurs-à-plusieurs (*Many-to-Many*) entre les messages et les documents joints.
+Chaque module de l'API regroupe ses tables et ses schémas d'échange dans un même fichier `schemas.py`, selon le même principe :
 
-| Colonne | Type SQL | Contraintes | Description |
-| :--- | :--- | :--- | :--- |
-| **`message_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (messages.id) ON DELETE CASCADE` | Référence au message porteur. |
-| **`document_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (documents.id) ON DELETE CASCADE` | Référence au document joint. |
+- une classe `XxxBase` porte les champs communs ;
+- la classe de table (`table=True`) en hérite et ajoute les clés et les champs internes ;
+- les classes `XxxPublic`, `XxxCreate` et `XxxUpdate` en héritent pour décrire ce que l'API renvoie et accepte.
 
----
+Les champs communs ne sont ainsi écrits qu'une seule fois. Toute nouvelle table doit être importée dans `api/database/init_db.py` pour être créée au démarrage.
 
-## 3. Implémentation SQLModel par Héritage (Zéro Duplication / DRY)
+## 4. Limite connue
 
-Pour éviter de redéfinir les champs déjà déclarés dans vos schémas Pydantic, les tables de base de données dans [`api/services/db.py`](file:///home/thomas/Documents/Code/projet-g1-g2/api/services/db.py) **héritent directement** des classes de base des schémas.
-
-Les champs communs (`name`, `content`, `type`, `email`, `size`, `icon`...) ne sont écrits qu'**une seule fois**. La table SQLModel n'ajoute que les contraintes de base de données (clés primaires, clés étrangères et relations).
-
-```python
-from datetime import date, datetime, timezone
-from typing import Optional
-from uuid import UUID, uuid4
-from sqlmodel import Field, Relationship, SQLModel, create_engine
-
-# Importation directe des schémas Pydantic pour hériter sans duplication
-from account.schemas import UsagePoint, UserBase
-from conversations.schemas import ConversationBase, MessageBase
-from documents.schemas import FileBase
-
-
-# 1. Table de liaison Plusieurs-à-Plusieurs Message <-> Document
-class MessageAttachment(SQLModel, table=True):
-    __tablename__ = "message_attachments"
-
-    message_id: UUID = Field(
-        foreign_key="messages.id", primary_key=True, ondelete="CASCADE"
-    )
-    document_id: UUID = Field(
-        foreign_key="documents.id", primary_key=True, ondelete="CASCADE"
-    )
-
-
-# 2. Table Users : hérite automatiquement de UserBase (name, surname, email, role)
-class UserRecord(UserBase, SQLModel, table=True):
-    __tablename__ = "users"
-
-    id: UUID = Field(default_factory=uuid4, primary_key=True)
-    email: str = Field(unique=True, index=True)
-    hashed_password: str
-    quota_limit: int = Field(default=100)
-    quota_utilisation: int = Field(default=0)
-    quota_reset_date: Optional[date] = Field(default=None)
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
-    )
-
-    # Relations ORM
-    conversations: list["ConversationRecord"] = Relationship(
-        back_populates="user"
-    )
-    documents: list["FileRecord"] = Relationship(back_populates="owner_user")
-    usage_history: list["UsageHistoryRecord"] = Relationship(
-        back_populates="user"
-    )
-
-
-# 3. Table Usage History : hérite de UsagePoint (date, utilisation)
-class UsageHistoryRecord(UsagePoint, SQLModel, table=True):
-    __tablename__ = "usage_history"
-
-    id: Optional[int] = Field(default=None, primary_key=True)
-    user_id: UUID = Field(
-        foreign_key="users.id", ondelete="CASCADE", index=True
-    )
-
-    user: Optional[UserRecord] = Relationship(back_populates="usage_history")
-
-
-# 4. Table Documents : hérite de FileBase (name, size, icon, generated)
-class FileRecord(FileBase, SQLModel, table=True):
-    __tablename__ = "documents"
-
-    id: UUID = Field(default_factory=uuid4, primary_key=True)
-    owner: Optional[UUID] = Field(
-        default=None, foreign_key="users.id", ondelete="SET NULL", index=True
-    )
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
-    )
-
-    owner_user: Optional[UserRecord] = Relationship(back_populates="documents")
-
-
-# 5. Table Conversations : hérite de ConversationBase (name)
-class ConversationRecord(ConversationBase, SQLModel, table=True):
-    __tablename__ = "conversations"
-
-    id: UUID = Field(default_factory=uuid4, primary_key=True)
-    user_id: Optional[UUID] = Field(
-        default=None, foreign_key="users.id", ondelete="CASCADE", index=True
-    )
-    created_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
-    )
-    updated_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
-    )
-
-    user: Optional[UserRecord] = Relationship(back_populates="conversations")
-    messages: list["MessageRecord"] = Relationship(
-        back_populates="conversation"
-    )
-
-
-# 6. Table Messages : hérite de MessageBase (type, content, timestamp)
-class MessageRecord(MessageBase, SQLModel, table=True):
-    __tablename__ = "messages"
-
-    id: UUID = Field(default_factory=uuid4, primary_key=True)
-    conversation_id: UUID = Field(
-        foreign_key="conversations.id", ondelete="CASCADE", index=True
-    )
-
-    conversation: Optional[ConversationRecord] = Relationship(
-        back_populates="messages"
-    )
-    attachments: list[FileRecord] = Relationship(link_model=MessageAttachment)
-```
+SQLite n'applique pas les clés étrangères par défaut : les `ON DELETE CASCADE` déclarés vers `user` ne s'y déclenchent pas. Supprimer un utilisateur y laisse donc ses conversations, documents et quotas en base. La suppression d'une conversation, elle, supprime bien ses messages (cascade gérée par l'ORM).

@@ -7,7 +7,8 @@
 - **CSS** — styles manuels (pas Tailwind, pas Bootstrap)
 
 ### Backend API
-- **PHP** — langage serveur exclusif (pas Node.js, pas Python, pas autre)
+- **Python + FastAPI** — API dans `api/` (pas PHP, pas Node.js), dépendances gérées avec `uv`
+- **SQLModel** — tables et schémas ; SQLite par défaut, autre base via `DATABASE_URL`
 - **Qdrant** — base de données vectorielle
 - **BGE-M3** — modèle d'embeddings pour la vectorisation
 
@@ -23,7 +24,7 @@
 
 ## Règles de développement
 
-- Le projet et tout son code sont **en français** (commentaires, variables, UI, messages)
+- Le frontend, la documentation et les messages affichés sont **en français** ; le code de l'API (`api/`) est écrit en anglais
 - Ne jamais suggérer ou introduire une technologie hors stack ci-dessus
 - Le pipeline RAG suit 5 étapes fixes : analyse requête → pré-filtrage structuré → recherche vectorielle Qdrant → re-ranking → synthèse
 - Les données sources sont des CSV INSEE/SIREN dans `données/csv/`
@@ -33,7 +34,10 @@
 
 ```
 projet-g1-g2/
-├── web/          # Frontend Vue.js + PHP
+├── api/          # Backend FastAPI (routes : docs/Routes.md, base : docs/DB.md)
+├── app/          # Frontend Vue.js
+├── web/          # Anciennes maquettes HTML + ancienne API PHP de démonstration
+├── docs/         # Documentation (routes, base de données, déploiement)
 ├── ansible/      # Déploiement (playbooks, rôles Docker/Compose)
 ├── données/csv/  # Données brutes (SIREN, NAF, mots-clés...)
 └── vectorisation/ # Pipeline d'embeddings BGE-M3 / Qdrant

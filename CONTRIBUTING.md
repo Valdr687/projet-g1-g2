@@ -3,10 +3,10 @@
 Bienvenue sur le projet ! Ce document présente les prérequis, la configuration de l'environnement de développement et les flux de travail recommandés pour contribuer efficacement.
 
 Le projet s'appuie sur une suite d'outils modernes pour garantir des environnements reproductibles, rapides et simples à prendre en main :
-- **[`mise`](https://mise.jdx.dev/)** : gestionnaire universel de versions d'outils (Node.js, Python, pnpm, etc.) et de variables d'environnement.
+- **[`mise`](https://mise.jdx.dev/)** : gestionnaire universel de versions d'outils (Node.js, Python, etc.) et de variables d'environnement.
 - **[`just`](https://just.systems/)** : lanceur de tâches (*command runner*) moderne et lisible.
 - **[`uv`](https://docs.astral.sh/uv/)** : gestionnaire de paquets et d'environnements virtuels Python ultra-rapide (écrit en Rust).
-- **[`pnpm`](https://pnpm.io/)** : gestionnaire de paquets JavaScript performant et économe en espace disque.
+- **[`npm`](https://docs.npmjs.com/)** : gestionnaire de paquets JavaScript fourni avec Node.js.
 
 ---
 
@@ -15,7 +15,7 @@ Le projet s'appuie sur une suite d'outils modernes pour garantir des environneme
 1. [Architecture du projet](#architecture-du-projet)
 2. [Installation de la boîte à outils](#installation-de-la-boîte-à-outils-toolchain)
 3. [Backend FastAPI (`api/`)](#backend-fastapi-api)
-4. [Frontend Svelte (`app/`)](#frontend-svelte-app)
+4. [Frontend Vue (`app/`)](#frontend-vue-app)
 5. [Infrastructure & Déploiement (`ansible/`)](#infrastructure--déploiement-ansible)
 6. [Extensions et IDE recommandés](#extensions-et-ide-recommandés)
 7. [Workflow Git & Bonnes pratiques](#workflow-git--bonnes-pratiques)
@@ -29,11 +29,12 @@ Le dépôt est structuré de la manière suivante :
 ```text
 .
 ├── api/              # Backend FastAPI (gestion des dépendances via uv)
-├── app/              # Frontend Svelte (version Node via mise, dépendances via pnpm)
+├── app/              # Frontend Vue.js (dépendances via npm)
 ├── ansible/          # Recettes d'automatisation et playbooks (gérés avec just et uv)
 ├── docs/             # Documentation détaillée (déploiement, architecture...)
 ├── données/          # Fichiers de données et exports CSV
-└── vectorisation/    # Scripts de traitement et vectorisation de données
+├── vectorisation/    # Scripts de traitement et vectorisation de données
+└── web/              # Anciennes maquettes HTML et ancienne API PHP de démonstration
 ```
 
 ---
@@ -60,13 +61,13 @@ eval "$(mise activate bash)"
 eval "$(mise activate zsh)"
 ```
 
-### 2. `just`, `uv` et `pnpm`
+### 2. `just`, `uv` et Node.js
 
 Vous pouvez installer ces outils globalement via `mise` ou via votre gestionnaire de paquets système :
 
 **Via `mise` (recommandé) :**
 ```bash
-mise use -g just uv pnpm
+mise use -g just uv node
 ```
 
 **Ou via vos gestionnaires système :**
@@ -74,14 +75,13 @@ mise use -g just uv pnpm
   ```bash
   sudo apt install just
   curl -LsSf https://astral.sh/uv/install.sh | sh
-  corepack enable && corepack prepare pnpm@latest --activate
   ```
 - **Fedora :**
   ```bash
   sudo dnf install just
   curl -LsSf https://astral.sh/uv/install.sh | sh
-  corepack enable && corepack prepare pnpm@latest --activate
   ```
+  Node.js s'installe depuis [nodejs.org](https://nodejs.org/) ou votre gestionnaire de paquets.
 
 ### 3. Diagnostic et vérification de l'environnement (`mise doctor`)
 
@@ -96,7 +96,7 @@ Vérifiez ensuite que les outils sont directement accessibles :
 mise --version
 just --version
 uv --version
-pnpm --version
+npm --version
 ```
 
 ---
@@ -114,6 +114,12 @@ uv sync
 ```
 `uv` créera automatiquement l'environnement virtuel `.venv` et installera les dépendances définies dans `pyproject.toml` et verrouillées dans `uv.lock`.
 
+Créez ensuite le fichier de configuration à partir de l'exemple et renseignez `SECRET_KEY` (l'API refuse de démarrer sans) :
+```bash
+cp .env.example .env
+```
+Par défaut, la base est un fichier SQLite `database.db` créé au premier lancement. Les réglages disponibles sont listés dans `.env.example`.
+
 ### 2. Lancer le serveur de développement
 
 Pour lancer l'API avec rechargement automatique en cas de modification du code (*hot-reload*) :
@@ -125,6 +131,8 @@ L'API est alors accessible sur :
 - **Serveur local :** `http://127.0.0.1:8000`
 - **Documentation interactive Swagger UI :** `http://127.0.0.1:8000/docs`
 - **Documentation alternative ReDoc :** `http://127.0.0.1:8000/redoc`
+
+La liste des routes est décrite dans [docs/Routes.md](./docs/Routes.md) et le schéma de la base dans [docs/DB.md](./docs/DB.md).
 
 ### 3. Gérer les dépendances Python
 
@@ -142,64 +150,42 @@ uv lock --upgrade
 
 ---
 
-## Frontend Svelte (`app/`)
+## Frontend Vue (`app/`)
 
-Le frontend est une application Svelte située dans le dossier `app/`. La version de Node.js est déclarée dans `app/mise.toml` et les dépendances sont gérées avec **`pnpm`**.
+Le frontend est une application [Vue 3](https://vuejs.org/) construite avec Vite, située dans le dossier `app/`. Les dépendances sont gérées avec **`npm`**.
 
-### 1. Installer Node.js et les dépendances
+### 1. Installer les dépendances
 
-Placez-vous dans le répertoire `app/` :
 ```bash
 cd app
-```
-
-Activez et installez la version de Node.js requise via `mise` :
-```bash
-mise install
-```
-
-Installez les dépendances du projet avec `pnpm` :
-```bash
-pnpm install
+npm install
 ```
 
 ### 2. Commandes de développement
 
 - **Démarrer le serveur de développement :**
   ```bash
-  pnpm dev
+  npm run dev
   ```
   L'application s'exécute avec Vite et est accessible sur `http://localhost:5173`.
 
-- **Vérifier les types et composants Svelte :**
-  ```bash
-  pnpm check
-  ```
-
 - **Compiler l'application pour la production :**
   ```bash
-  pnpm build
+  npm run build
   ```
 
 - **Prévisualiser le build de production localement :**
   ```bash
-  pnpm preview
+  npm run preview
   ```
 
-- **Exécuter les tests :**
-  ```bash
-  pnpm test
-  ```
+### 3. Connexion au backend
 
-### 3. Gérer les dépendances JavaScript
-
+Le frontend n'est pas encore branché sur l'API FastAPI : il appelle toujours l'ancienne route de démonstration `/api/recherche.php`, que le proxy Vite (`app/vite.config.js`) redirige vers `http://localhost:3000`. Pour le faire tourner en l'état, lancez le serveur de démonstration dans un second terminal :
 ```bash
-# Ajouter une dépendance
-pnpm add <nom-du-paquet>
-
-# Ajouter une dépendance de développement
-pnpm add -D <nom-du-paquet>
+node web/dev-server.js
 ```
+L'adaptation à l'API (connexion, conversations, flux de recherche) reste à faire ; les routes à utiliser sont décrites dans [docs/Routes.md](./docs/Routes.md).
 
 ---
 
@@ -240,14 +226,14 @@ Pour une expérience de développement optimale avec Visual Studio Code ou Curso
 - **Ansible :** [`Ansible` (Red Hat)][ansible-vscode-extension]
 - **Python / FastAPI :** [`Python` (Microsoft)][python-vscode-extension] et [`Ruff` (Astral)][ruff-vscode-extension]
 - **Just :** [`Just` (skellock)][just-vscode-extension]
-- **Svelte :** [`Svelte for VS Code`][svelte-vscode-extension]
+- **Vue :** [`Vue - Official`][vue-vscode-extension]
 - **JavaScript / Formatage :** [`ESLint`][eslint-vscode-extension] et [`Prettier`][prettier-vscode-extension]
 
 [ansible-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=redhat.ansible
 [python-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=ms-python.python
 [ruff-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff
 [just-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=skellock.just
-[svelte-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode
+[vue-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=Vue.volar
 [eslint-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
 [prettier-vscode-extension]: https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
 
@@ -264,7 +250,7 @@ Pour une expérience de développement optimale avec Visual Studio Code ou Curso
 
 2. **Vérifier le code localement :**
    - Assurez-vous que l'API fonctionne (`uv run fastapi dev`).
-   - Assurez-vous que le frontend compile et passe les vérifications sans erreur (`pnpm check` et `pnpm build`).
+   - Assurez-vous que le frontend compile et passe les vérifications sans erreur (`npm run build`).
    - Si vous touchez à Ansible, vérifiez avec `just lint`.
 
 3. **Rédiger des messages de commit clairs :**
