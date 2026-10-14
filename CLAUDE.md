@@ -13,7 +13,7 @@
 - **BGE-M3** — modèle d'embeddings pour la vectorisation
 
 ### Infra / DevOps
-- **Docker + Docker Compose** — conteneurisation et orchestration locale
+- **Podman + podman-compose** — conteneurisation, rootless sur le VPS (le `compose.yaml` racine reste lançable en local)
 - **GitHub** — versioning
 - **VPS** — cible de déploiement (via Ansible)
 

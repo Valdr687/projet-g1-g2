@@ -1,10 +1,10 @@
 # Modèle de Données et Schéma de Base de Données
 
-Ce document décrit la base de données relationnelle de l'API (`api/`). Les tables sont déclarées avec **SQLModel** dans les fichiers `schemas.py` de chaque module et créées automatiquement au démarrage de l'API (`api/database/init_db.py`).
+Ce document décrit la base de données relationnelle de l'API (`api/`). Les tables sont déclarées avec **SQLModel** dans les fichiers `schemas.py` de chaque module et versionnées avec Alembic (`api/migrations/`).
 
-Par défaut, la base est un fichier **SQLite** (`api/database.db`). Une autre base se configure avec la variable `DATABASE_URL` ; le `compose.yaml` à la racine fournit une instance PostgreSQL (image `pgvector`) pour cet usage, mais le pilote PostgreSQL n'est pas encore dans les dépendances de l'API.
+Par défaut, la base est un fichier **SQLite** (`api/database.db`). Une autre base se configure avec la variable `DATABASE_URL` ; le `compose.yaml` à la racine fournit une instance PostgreSQL (image `pgvector`) pour cet usage, avec le pilote psycopg 3 inclus dans les dépendances.
 
-Il n'y a pas d'outil de migration : `create_all` ajoute les tables manquantes mais ne modifie pas une table existante. Après un changement de colonnes, il faut recréer la base ou migrer à la main.
+Appliquer les migrations avec `cd api && uv run alembic upgrade head`. La procédure de reprise des bases existantes et les commandes de test sont dans [api/README.md](../api/README.md).
 
 ---
 
@@ -137,7 +137,7 @@ Identité et authentification d'un utilisateur.
 
 #### Table `group`
 
-Groupes servant de rôles. Trois groupes sont créés au démarrage : `user` (0), `doctor` (1) et `admin` (2). L'appartenance au groupe `admin` donne accès aux routes d'administration.
+Groupes servant de rôles. Deux groupes sont créés au démarrage : `user` (0) et `admin` (2). Le groupe historique `doctor` n’est conservé que s’il a encore des membres. L'appartenance au groupe `admin` donne accès aux routes d'administration.
 
 | Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
@@ -150,8 +150,8 @@ Table de liaison plusieurs-à-plusieurs entre utilisateurs et groupes.
 
 | Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
-| **`user_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (user.id)` | Utilisateur. |
-| **`group_id`** | `INTEGER` | `PRIMARY KEY`, `FOREIGN KEY (group.id)` | Groupe. |
+| **`user_id`** | `UUID` | `PRIMARY KEY`, `FOREIGN KEY (user.id) ON DELETE CASCADE` | Utilisateur. |
+| **`group_id`** | `INTEGER` | `PRIMARY KEY`, `FOREIGN KEY (group.id) ON DELETE CASCADE` | Groupe. |
 
 #### Table `refreshtoken`
 
@@ -161,7 +161,7 @@ Jetons de rafraîchissement émis à la connexion. Seul le hash du jeton est sto
 | :--- | :--- | :--- | :--- |
 | **`id`** | `UUID` | `PRIMARY KEY` | Identifiant unique. |
 | **`token_hash`** | `VARCHAR` | `UNIQUE`, `NOT NULL`, `INDEX` | Hash SHA-256 du jeton. |
-| **`user_id`** | `UUID` | `FOREIGN KEY (user.id)`, `NOT NULL` | Utilisateur détenteur. |
+| **`user_id`** | `UUID` | `FOREIGN KEY (user.id) ON DELETE CASCADE`, `NOT NULL` | Utilisateur détenteur. |
 | **`expires_at`** | `DATETIME` | `NOT NULL` | Date d'expiration. |
 | **`revoked`** | `BOOLEAN` | `NOT NULL`, `DEFAULT FALSE` | Jeton révoqué (déconnexion, renouvellement, changement de mot de passe). |
 | **`created_at`** | `DATETIME` | `NOT NULL` | Date d'émission. |
@@ -249,7 +249,7 @@ Table de liaison plusieurs-à-plusieurs entre les messages et les documents join
 
 #### Table `document`
 
-Métadonnées des documents d'un utilisateur. Le contenu des fichiers n'est pas stocké pour l'instant.
+Métadonnées des documents d'un utilisateur. Le contenu est stocké dans le répertoire privé `UPLOAD_DIR/<owner UUID>/<document UUID>`, et téléchargé via une route authentifiée.
 
 | Colonne | Type | Contraintes | Description |
 | :--- | :--- | :--- | :--- |
@@ -286,8 +286,12 @@ Chaque module de l'API regroupe ses tables et ses schémas d'échange dans un m�
 - la classe de table (`table=True`) en hérite et ajoute les clés et les champs internes ;
 - les classes `XxxPublic`, `XxxCreate` et `XxxUpdate` en héritent pour décrire ce que l'API renvoie et accepte.
 
-Les champs communs ne sont ainsi écrits qu'une seule fois. Toute nouvelle table doit être importée dans `api/database/init_db.py` pour être créée au démarrage.
+Les champs communs ne sont ainsi écrits qu'une seule fois. Toute nouvelle table doit être importée dans `api/database/init_db.py` pour être détectée par Alembic lors de la génération de migrations.
 
-## 4. Limite connue
+## 4. Intégrité et suppressions
 
-SQLite n'applique pas les clés étrangères par défaut : les `ON DELETE CASCADE` déclarés vers `user` ne s'y déclenchent pas. Supprimer un utilisateur y laisse donc ses conversations, documents et quotas en base. La suppression d'une conversation, elle, supprime bien ses messages (cascade gérée par l'ORM).
+Chaque connexion SQLite active `PRAGMA foreign_keys=ON`. Les clés étrangères vers
+les utilisateurs (y compris jetons et appartenances aux groupes), conversations,
+messages et documents appliquent leurs cascades également sous PostgreSQL.
+Supprimer un utilisateur supprime ses données liées ; la route de suppression
+supprime aussi son répertoire de fichiers privés.

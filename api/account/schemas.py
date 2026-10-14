@@ -6,8 +6,8 @@ from uuid import uuid4, UUID
 
 # Links groups and users
 class UserGroupLink(SQLModel, table=True):
-    user_id: UUID | None = Field(default=None, foreign_key="user.id", primary_key=True)
-    group_id: int = Field(default=0, foreign_key="group.id", primary_key=True)
+    user_id: UUID | None = Field(default=None, foreign_key="user.id", ondelete="CASCADE", primary_key=True)
+    group_id: int = Field(default=0, foreign_key="group.id", ondelete="CASCADE", primary_key=True)
 
 
 # Manage groups
@@ -76,7 +76,7 @@ class PasswordChange(BaseModel):
 class RefreshToken(SQLModel, table=True):
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     token_hash: str = Field(index=True, unique=True)
-    user_id: UUID = Field(foreign_key="user.id")
+    user_id: UUID = Field(foreign_key="user.id", ondelete="CASCADE")
     expires_at: NaiveDatetime
     revoked: bool = False
     created_at: NaiveDatetime = Field(

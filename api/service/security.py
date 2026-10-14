@@ -84,8 +84,8 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     to_encode.update({
         "exp": expire,
         "iat": now,
-        "iss": "svelte-api",
-        "aud": "svelte-frontend",
+        "iss": settings.JWT_ISSUER,
+        "aud": settings.JWT_AUDIENCE,
         "type": "access",
     })
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
@@ -156,8 +156,8 @@ async def get_current_user(
             token,
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
-            issuer="svelte-api",
-            audience="svelte-frontend",
+            issuer=settings.JWT_ISSUER,
+            audience=settings.JWT_AUDIENCE,
         )
         username: str | None = payload.get("sub")
         token_type: str | None = payload.get("type")

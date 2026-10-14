@@ -111,7 +111,7 @@ Le backend repose sur [FastAPI](https://fastapi.tiangolo.com/) et est géré ave
 Placez-vous dans le dossier `api/` et synchronisez les dépendances :
 ```bash
 cd api
-uv sync
+uv sync --locked --python 3.13
 ```
 `uv` créera automatiquement l'environnement virtuel `.venv` et installera les dépendances définies dans `pyproject.toml` et verrouillées dans `uv.lock`.
 
@@ -119,7 +119,13 @@ Créez ensuite le fichier de configuration à partir de l'exemple et renseignez 
 ```bash
 cp .env.example .env
 ```
-Par défaut, la base est un fichier SQLite `database.db` créé au premier lancement. Les réglages disponibles sont listés dans `.env.example`.
+Par défaut, la base est un fichier SQLite `database.db`. Appliquer le schéma avant le lancement :
+```bash
+uv run alembic upgrade head
+```
+Les réglages disponibles sont listés dans `.env.example`. Pour une base existante,
+la création du premier administrateur, le stockage des fichiers et les tests,
+consulter [api/README.md](./api/README.md).
 
 ### 2. Lancer le serveur de développement
 
@@ -237,7 +243,7 @@ Recettes principales :
 - `just playbook-create-ansible-user` : initialise le compte utilisateur `ansible` sur l'hôte cible.
 - `just playbook-deploy-infra` : exécute le playbook principal de déploiement de l'infrastructure.
 
-Pour plus de détails sur la procédure complète de déploiement, consultez [docs/Deploiement.md](./docs/Deploiement.md).
+Le rôle `compose` déploie désormais FastAPI, Vue/Nginx et PostgreSQL à partir du `compose.yaml` racine. Les migrations précèdent le démarrage de l’API et les fichiers envoyés sont conservés dans un volume. Pour la configuration, les sauvegardes et la reprise d’une ancienne installation, consultez [docs/Deploiement.md](./docs/Deploiement.md).
 
 ---
 
