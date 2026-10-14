@@ -8,15 +8,15 @@ Ce document regroupe les points d'attention sur l'état actuel du projet et le t
 
 - **La recherche renvoie des données de démonstration.** Le pipeline réel (BGE-M3, Qdrant, LLM) n'est pas branché. Tant que `DEMO_MODE` vaut `true`, toute requête renvoie le même jeu de trois cabinets d'avocats lillois, avec une synthèse préfixée « [Données de démonstration] ».
 - **Le frontend est branché sur l'API.** Il a besoin de l'API lancée sur `http://localhost:8000` (proxy Vite `/api`). Le parcours complet a été vérifié à la main dans un navigateur, sans tests automatisés.
-- **Le dossier `web/` existe toujours, mais plus rien dans `app/` n'en dépend.** Il contient les anciennes maquettes HTML, l'ancienne API PHP et le serveur de démonstration. Le rôle Ansible `compose` copie encore ce dossier sur le serveur : le supprimer casse le déploiement actuel tant que les playbooks ne sont pas mis à jour.
+- **Le dossier `web/` existe toujours, mais plus rien dans `app/` n'en dépend.** Il contient les anciennes maquettes HTML, l'ancienne API PHP et le serveur de démonstration. Le nouveau rôle Ansible ne le copie plus ; il peut être supprimé après accord de l’équipe.
 - **Les jetons de connexion sont conservés dans le `localStorage` du navigateur.**
 - **Plusieurs boutons du frontend sont encore décoratifs** : Joindre, Filtres, Favoris, Aide, Exporter, Partager, Affiner, Trier, Vue et l'enregistrement d'une entreprise.
 - **La page de chargement affiche encore un bloc « Connexion à la base de données » fictif** (adresse et clé marquées « MODÈLE »).
-- **Le déploiement Ansible installe encore l'ancienne stack PHP/MariaDB.** Il ne déploie ni l'API FastAPI ni le frontend Vue.
+- **Le nouveau déploiement Ansible utilise FastAPI/Vue/PostgreSQL.** Le build Docker et le déploiement sur VPS restent à confirmer ; les anciennes installations PHP/MariaDB sont à arrêter manuellement après sauvegarde.
 - **Contradiction dans `CLAUDE.md`.** Il annonce « Zero Data Retention — aucune donnée utilisateur conservée côté serveur », alors que l'API enregistre les conversations et les rapports.
-- **L'API n'a été testée que sous Python 3.12.** Elle déclare Python 3.13 au minimum et se lance avec `uv`, mais les vérifications de bout en bout ont été faites dans un environnement 3.12 monté à la main.
-- **Il n'y a pas de tests automatisés dans le dépôt.** Les vérifications de l'API ont été faites avec un script hors dépôt.
-- **Il n'y a pas de migration de base.** Les tables `user` et `quota` ont changé de colonnes (`name` et `surname` remplacent `full_name`, ajout de `validated`, retrait de `quota.limit`) : un fichier `database.db` créé avant ces changements doit être supprimé pour être recréé.
+- **L’API est vérifiée sous Python 3.13 avec `uv`**, sur SQLite et PostgreSQL.
+- **Les tests API sont dans `api/tests/`**, avec une CI SQLite/PostgreSQL. Les tests frontend restent à ajouter.
+- **Le schéma API est versionné avec Alembic.** La reprise des bases non versionnées est décrite dans [api/README.md](../api/README.md) ; les bases plus anciennes que le schéma initial nécessitent une reprise spécifique.
 - **Le jeton d'accès garde une revendication `full_name`.** Elle contient désormais le prénom et le nom réunis.
 - **`app/.vscode/` n'est pas suivi par Git.**
 
@@ -40,7 +40,7 @@ Ce document regroupe les points d'attention sur l'état actuel du projet et le t
 - [x] Afficher le nom, la description et l'icône de l'instance à partir de `GET /config`.
 - [x] Ajouter les écrans de profil (quota, historique de consommation) et d'administration (utilisateurs, validation des comptes, plan de quota, configuration).
 - [x] Remplacer le `README.md` d'`app/`, qui était encore celui du gabarit Vite.
-- [ ] Supprimer `web/` : le frontend n'en dépend plus, mais le dossier est toujours là (`git rm -r web`). À faire en même temps que la mise à jour des playbooks Ansible, qui le copient encore.
+- [ ] Supprimer `web/` après accord de l’équipe : le frontend et le nouveau déploiement n’en dépendent plus.
 - [ ] Brancher ou retirer les boutons décoratifs (Joindre, Filtres, Favoris, Aide, Exporter, Partager, Affiner, Trier, Vue, enregistrement d'une entreprise).
 - [ ] Retirer ou rendre réel le bloc « Connexion à la base de données » de la page de chargement.
 - [ ] Permettre de changer son mot de passe depuis le profil (`/account/change-password` existe côté API).
@@ -49,27 +49,31 @@ Ce document regroupe les points d'attention sur l'état actuel du projet et le t
 
 ### API (`api/`)
 
-- [ ] Prévoir la création du premier administrateur : aucune route ne le permet, il faut aujourd'hui ajouter l'utilisateur au groupe `admin` (identifiant 2) directement en base. Sans administrateur, `ACCOUNT_VALIDATION=true` bloque tous les nouveaux comptes.
-- [ ] Gérer l'envoi et le stockage des fichiers : `/documents/` n'enregistre que des métadonnées.
-- [ ] Ajouter le pilote PostgreSQL aux dépendances et tester l'API sur PostgreSQL.
-- [ ] Activer les clés étrangères sous SQLite, ou supprimer explicitement les données d'un utilisateur à sa suppression (voir la limite connue dans [DB.md](./DB.md)).
-- [ ] Mettre en place un outil de migration de base (Alembic par exemple).
-- [ ] Intégrer des tests automatisés au dépôt.
-- [ ] Vérifier le lancement avec `uv` et Python 3.13.
-- [ ] Revoir les éléments hérités d'un autre projet : le groupe `doctor` créé au démarrage, et les valeurs `svelte-api` / `svelte-frontend` des jetons.
+- [x] Créer le premier administrateur avec la commande locale `uv run python -m database.bootstrap`, y compris avec `ACCOUNT_VALIDATION=true`.
+- [x] Envoyer et stocker les fichiers via `POST /documents/upload`, puis les télécharger avec contrôle du propriétaire.
+- [x] Ajouter psycopg 3 ; exécuter les tests sur PostgreSQL 16 localement et prévoir PostgreSQL 17 dans la CI.
+- [x] Activer les clés étrangères SQLite et compléter les cascades des jetons et appartenances aux groupes.
+- [x] Versionner le schéma avec Alembic et documenter la reprise des bases existantes.
+- [x] Ajouter des tests automatisés et une CI SQLite/PostgreSQL.
+- [x] Vérifier le lancement réel avec `uv` et Python 3.13.
+- [x] Ne plus créer `doctor` et configurer les jetons avec `vauban-api` / `vauban-frontend`.
+
+Voir [api/README.md](../api/README.md) pour les commandes, les migrations et le stockage.
 
 ### Infrastructure et documentation
 
-- [ ] Mettre à jour les playbooks Ansible pour déployer l'API FastAPI et le frontend Vue à la place de la stack PHP/MariaDB.
-- [ ] Mettre à jour le `README.md` : il décrit encore le projet d'avant ces changements sur certains points (voir ci-dessous).
+- [x] Adapter Docker Compose et Ansible pour FastAPI/Vue/PostgreSQL, avec migrations et stockage persistant.
+- [ ] Vérifier le build et le démarrage complets des conteneurs, puis le déploiement sur le VPS.
+- [x] Mettre à jour le README et les instructions de déploiement.
 - [ ] Trancher la règle « Zero Data Retention » de `CLAUDE.md` : soit l'API cesse de conserver les conversations, soit la règle est reformulée.
-- [ ] Pousser `main` sur GitHub (les changements récents ne sont que locaux) et supprimer les branches fusionnées.
+- [x] Créer les commits API et déploiement sur `feat/fastapi`.
+- [ ] Pousser `feat/fastapi` sur GitHub (authentification nécessaire), puis intégrer via une PR ; supprimer les branches fusionnées après accord.
 
-### Points du `README.md` à reprendre
+### Documentation actualisée
 
-- Il ne mentionne pas `docs/todo.md`.
-- Il ne dit pas que le frontend s'installe avec `pnpm` et que Node.js s'installe avec `mise` (ces informations sont dans `CONTRIBUTING.md`).
-- Il présente encore le frontend comme « pas encore branché sur l'API ».
+Le README décrit les lancements local et Docker, les commandes du premier
+administrateur, les tests et les liens vers la todo. Les détails de déploiement
+sont dans [Deploiement.md](./Deploiement.md).
 
 ---
 
@@ -81,7 +85,7 @@ Pour reprendre le projet, voici ce qui est terminé et où le trouver.
 
 - Authentification complète : inscription, connexion, jetons d'accès et de rafraîchissement, déconnexion, changement de mot de passe.
 - Conversations et messages, avec réponse JSON ou flux SSE étape par étape.
-- Documents (métadonnées seulement), quotas avec plan commun, validation des comptes, configuration de l'instance.
+- Documents (fichiers privés et métadonnées), quotas avec plan commun, validation des comptes, configuration de l'instance.
 - Recherche en mode démonstration : le point de branchement du vrai pipeline est `run_pipeline` dans `api/service/ai.py`.
 
 Référence : [Routes.md](./Routes.md) pour les routes, [DB.md](./DB.md) pour les tables.
@@ -99,12 +103,12 @@ Référence : [app/README.md](../app/README.md) pour l'organisation du code et l
 
 ### Vérifications faites
 
-- API : script de 49 vérifications de bout en bout, lancé hors dépôt sous Python 3.12.
+- API : 9 tests d’intégration réussis sous Python 3.13.16, sur SQLite et PostgreSQL 16 ; la suite SQLite compte désormais 10 tests, dont les erreurs de mot de passe de la commande administrateur ; migrations avec données existantes et démarrage HTTP avec `uv` vérifiés.
 - Frontend : parcours complet déroulé à la main dans Chrome avec des comptes de test (inscription, connexion, recherche, rapport, historique, profil, quota épuisé, administration).
 - Non vérifié dans le navigateur : l'inscription avec `ACCOUNT_VALIDATION=true` activé sur l'API.
 
 ### Pour lancer le projet en local
 
-1. API : dans `api/`, copier `.env.example` en `.env`, renseigner `SECRET_KEY`, puis `uv sync` et `uv run fastapi dev` (port 8000).
+1. API : dans `api/`, copier `.env.example` en `.env`, renseigner `SECRET_KEY`, puis `uv sync --locked --python 3.13`, `uv run alembic upgrade head` et `uv run fastapi dev` (port 8000).
 2. Frontend : dans `app/`, `mise install`, `pnpm install`, puis `pnpm dev` (port 5173).
-3. Créer un compte depuis la page d'inscription. Pour en faire un administrateur, l'ajouter au groupe `admin` (identifiant 2) dans la table `usergrouplink` de la base.
+3. Créer un compte depuis la page d'inscription. Pour créer ou promouvoir un administrateur, utiliser la commande locale documentée dans [api/README.md](../api/README.md).

@@ -1,0 +1,8 @@
+---
+compose_deploy_dir: /home/docker/vauban
+compose_source_dir: "{{ role_path }}/../../.."
+compose_app_bind: 127.0.0.1
+compose_app_port: 8080
+compose_postgres_port: 5432
+compose_account_validation: true
+compose_demo_mode: true

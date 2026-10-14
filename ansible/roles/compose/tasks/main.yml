@@ -1,27 +1,81 @@
-- name: Copy docker compose file
-  ansible.builtin.copy:
-    src: compose.yml
-    dest: /home/docker/compose.yml
+---
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ compose_deploy_dir }}"
+    state: directory
     owner: docker
     group: docker
+    mode: "0750"
 
-- name: Create .env file with a random password
+- name: Create persistent application secrets on first deployment
   ansible.builtin.template:
     src: env.j2
-    dest: /home/docker/.env
+    dest: "{{ compose_deploy_dir }}/.env"
     owner: docker
     group: docker
-    mode: '0600'
+    mode: "0600"
     force: false
+  no_log: true
 
-- name: Copy web folder
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../../web/"
-    dest: /home/docker/web/
-    owner: docker
-    group: docker
+- name: Prepare and deploy application sources
+  when: not ansible_check_mode
+  block:
+    - name: Create temporary source archive on controller
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .tar.gz
+      delegate_to: localhost
+      become: false
+      register: compose_archive
 
-- name: Start project
-  ansible.builtin.command:
-    cmd: docker compose up -d
-    chdir: /home/docker
+    - name: Archive FastAPI and Vue sources without local data
+      ansible.builtin.command:
+        argv:
+          - tar
+          - --create
+          - --gzip
+          - "--file={{ compose_archive.path }}"
+          - --exclude=.venv
+          - --exclude=node_modules
+          - --exclude=dist
+          - --exclude=.env
+          - --exclude=.env.*
+          - --exclude=uploads
+          - --exclude=__pycache__
+          - --exclude=.pytest_cache
+          - --exclude=*.db
+          - --exclude=*.db-*
+          - --exclude=*.sqlite*
+          - "--directory={{ compose_source_dir }}"
+          - api
+          - app
+          - compose.yaml
+      delegate_to: localhost
+      become: false
+      changed_when: true
+
+    - name: Extract application sources on server
+      ansible.builtin.unarchive:
+        src: "{{ compose_archive.path }}"
+        dest: "{{ compose_deploy_dir }}"
+        owner: docker
+        group: docker
+
+    - name: Build and start application after migrations
+      community.docker.docker_compose_v2:
+        project_src: "{{ compose_deploy_dir }}"
+        build: always
+        state: present
+        wait: true
+        wait_timeout: 300
+      register: compose_deployment
+      no_log: true
+
+  always:
+    - name: Remove temporary archive from controller
+      ansible.builtin.file:
+        path: "{{ compose_archive.path }}"
+        state: absent
+      delegate_to: localhost
+      become: false
+      when: compose_archive.path is defined
