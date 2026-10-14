@@ -1,35 +1,15 @@
 services:
-  web:
-    image: docker.io/library/php:8.2-apache
-    container_name: apache_php_server
-    command: >
-      bash -c "docker-php-ext-install mysqli pdo pdo_mysql && apache2-foreground"
-    ports:
-      - "3000:80"
-    volumes:
-      # Code actuel
-      - ./web:/var/www/html/
-    depends_on:
-      - db
-
   db:
-    image: docker.io/library/mariadb:latest
-    container_name: mysql_server
-    user: "1000"
-    environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT}
-    ports:
-      - "3306:3306"
+    image: docker.io/library/postgres:18
+    restart: always
+    # Commented for future reference
+    # ports:
+    #   - "5432:5432"
     volumes:
-      - ./Données:/var/lib/mysql
-
-  phpmyadmin:
-    image: docker.io/phpmyadmin/phpmyadmin
-    container_name: phpmyadmin_server
-    ports:
-      - "3001:80"
-    environment:
-      PMA_HOST: db
-      MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT}
-    depends_on:
-      - db
+      - ./db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    env_file: vauban.env
