@@ -71,8 +71,7 @@ cd api
 uv run pytest -q
 ```
 
-La CI API couvre SQLite et PostgreSQL sous Python 3.13. Une seconde CI construit les
-images Docker et teste le frontend, le proxy `/api`, Swagger et le schéma OpenAPI.
+Il n'y a pas de CI pour l'instant : elle sera réécrite pour les tests et le déploiement.
 Les commandes détaillées sont dans [api/README.md](./api/README.md).
 
 ## Organisation

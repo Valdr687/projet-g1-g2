@@ -19,6 +19,9 @@ def parse_firewall_rule(rule: dict[str, Any]) -> str:
     if "raw_rule" in rule:
         return rule["raw_rule"]
 
+    # Work on a copy: keys are popped below to detect unknown properties
+    rule = dict(rule)
+
     if "rule_name" not in rule:
         raise AnsibleFilterError(
             f'The rule  "{rule}" must have a name (a "rule_name" key)!'
@@ -101,7 +104,7 @@ def validate_firewall_rules(rule_set: dict[str, list]) -> dict[str, list]:
                 f"The rule set {name} should contain a list of rules!"
             )
         # Check that the name of the rule set is formated correctly. Should be like 000-base.
-        if not rule_set_name_pattern.match(name):
+        if not rule_set_name_pattern.fullmatch(name):
             raise AnsibleFilterError(
                 f"{name} is not a valid rule set name! Rule set name should match pattern {rule_set_name_pattern.pattern}!"
             )

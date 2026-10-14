@@ -92,5 +92,5 @@ Les tests SQLite utilisent une base temporaire. Pour PostgreSQL, fournir une
 TEST_DATABASE_URL=postgresql+psycopg://user:password@localhost/vauban_test uv run pytest -q
 ```
 
-La CI exécute les migrations, vérifie l'absence de divergence entre modèles et
-schéma puis lance les tests sur SQLite et PostgreSQL 17 avec Python 3.13.
+Il n'y a pas de CI pour l'instant. Les tests sont à lancer à la main, sur SQLite
+et sur PostgreSQL 18, avec Python 3.13.

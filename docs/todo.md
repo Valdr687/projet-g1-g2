@@ -15,7 +15,7 @@ Ce document regroupe les points d'attention sur l'état actuel du projet et le t
 - **Le déploiement Ansible utilise Podman et ne déploie que la base PostgreSQL.** L'API et le frontend seront déployés par une future CI. Le déploiement sur VPS reste à confirmer ; les anciennes installations PHP/MariaDB sont à arrêter manuellement après sauvegarde.
 - **Contradiction dans `CLAUDE.md`.** Il annonce « Zero Data Retention — aucune donnée utilisateur conservée côté serveur », alors que l'API enregistre les conversations et les rapports.
 - **L’API est vérifiée sous Python 3.13 avec `uv`**, sur SQLite et PostgreSQL.
-- **Les tests API sont dans `api/tests/`**, avec une CI SQLite/PostgreSQL. Les tests frontend restent à ajouter.
+- **Les tests API sont dans `api/tests/`**, à lancer à la main (SQLite et PostgreSQL) en attendant la nouvelle CI. Les tests frontend restent à ajouter.
 - **Le schéma API est versionné avec Alembic.** La reprise des bases non versionnées est décrite dans [api/README.md](../api/README.md) ; les bases plus anciennes que le schéma initial nécessitent une reprise spécifique.
 - **Le jeton d'accès garde une revendication `full_name`.** Elle contient désormais le prénom et le nom réunis.
 - **`app/.vscode/` n'est pas suivi par Git.**
@@ -54,7 +54,8 @@ Ce document regroupe les points d'attention sur l'état actuel du projet et le t
 - [x] Ajouter psycopg 3 ; exécuter les tests sur PostgreSQL 16 localement et prévoir PostgreSQL 17 dans la CI.
 - [x] Activer les clés étrangères SQLite et compléter les cascades des jetons et appartenances aux groupes.
 - [x] Versionner le schéma avec Alembic et documenter la reprise des bases existantes.
-- [x] Ajouter des tests automatisés et une CI SQLite/PostgreSQL.
+- [x] Ajouter des tests automatisés SQLite/PostgreSQL.
+- [ ] Écrire la CI des tests API (SQLite et PostgreSQL).
 - [x] Vérifier le lancement réel avec `uv` et Python 3.13.
 - [x] Ne plus créer `doctor` et configurer les jetons avec `vauban-api` / `vauban-frontend`.
 

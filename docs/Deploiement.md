@@ -7,7 +7,7 @@ plus PHP, MariaDB ni phpMyAdmin. Le dossier `web/` reste dans le dépôt comme a
 
 ## Architecture
 
-- `database` : PostgreSQL 17, avec l’image pgvector déjà utilisée par le projet.
+- `database` : PostgreSQL 18 avec l’extension pgvector (image `pgvector/pgvector:pg18`).
 - `migrate` : exécute `alembic upgrade head` et s’arrête ; un échec bloque l’API.
 - `api` : Python 3.13 et dépendances verrouillées avec uv, utilisateur non privilégié.
 - `frontend` : build Vue avec Node.js 24/pnpm, puis fichiers statiques servis par Nginx.
@@ -142,28 +142,9 @@ Le playbook applique les rôles suivants :
 3. `firewall` : règles iptables (politique `DROP` en entrée, SSH autorisé uniquement
    depuis `10.0.0.0/8`). **Adapter la règle `600-ssh` avant de déployer sur un serveur
    joignable depuis une autre adresse**, sinon l'accès SSH est perdu.
-4. `compose` : prépare `/home/podman/vauban`, copie `compose.yml` (PostgreSQL 18),
+4. `compose` : prépare `/home/podman/vauban`, copie `compose.yml` (PostgreSQL 18 avec pgvector),
    crée `vauban.env` avec un mot de passe aléatoire lors du premier déploiement
    (conservé ensuite), puis lance `podman-compose up -d` en tant qu'utilisateur `podman`.
 
 Les données PostgreSQL sont dans `/home/podman/vauban/db`. Sauvegarder ce dossier et
 `vauban.env`. Le port PostgreSQL n'est pas publié sur l'hôte.
-
-### Reprise de l’ancien déploiement
-
-Le rôle n'arrête pas les conteneurs Docker PHP/MariaDB existants et n'importe pas
-leurs données. Après sauvegarde, arrêter manuellement l'ancienne stack depuis
-`/home/docker`.
-
-## Validation automatisée
-
-`.github/workflows/api.yml` teste l’API sous SQLite et PostgreSQL.
-`.github/workflows/deployment.yml` construit et démarre la stack locale puis vérifie
-le frontend, une URL de navigation Vue, `/api/config`, Swagger et le préfixe OpenAPI.
-Ce workflow sera remplacé par la future CI de déploiement.
-Vérifications locales effectuées : 10 tests API SQLite, compilation Vue avec Node.js 24,
-validation du schéma Compose officiel, syntaxe du playbook et lint Ansible.
-Docker Engine n’est pas disponible dans l’environnement de préparation : le build
-et le démarrage des conteneurs restent à confirmer par cette CI ou sur une machine
-équipée de Docker. La recherche réelle et le déploiement sur un VPS restent à
-vérifier séparément.
