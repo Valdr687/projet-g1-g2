@@ -21,7 +21,7 @@ from config import limiter
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create the db, tables and create the default groups
+    # Verify the migrated schema and initialize the default groups
     create_db_and_tables()
     yield
 

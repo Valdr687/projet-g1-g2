@@ -66,8 +66,10 @@ Chaque entrée de `entreprises` contient `rang`, `pertinence`, `nom`, `siren`, `
 | Méthode | Route | Accès | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/documents/` | 🔒 | Liste de ses documents, le plus récent d'abord. |
-| `POST` | `/documents/` | 🔒 | Enregistre un document (`name`, `size`, `icon`). |
+| `POST` | `/documents/` | 🔒 | Enregistre les métadonnées (`name`, `size`, `icon`) au format JSON. |
+| `POST` | `/documents/upload` | 🔒 | Envoie un fichier (`multipart/form-data`, champ `file`), stocke le contenu et les métadonnées. |
 | `GET` | `/documents/{id}` | 🔒 | Un document. |
+| `GET` | `/documents/{id}/download` | 🔒 | Télécharge son fichier. |
 | `DELETE` | `/documents/{id}` | 🔒 | Supprime un document. |
 
 Seules les métadonnées sont enregistrées : l'envoi et le stockage du fichier lui-même restent à faire.

@@ -16,6 +16,7 @@ from .schemas import (
 )
 from config import settings
 from database.db import SessionDep
+from documents.storage import remove_user_files
 
 # Security
 from service.security import get_password_hash, CurrentUser, AdminUser
@@ -127,6 +128,7 @@ def delete_user(user_id: UUID, session: SessionDep, current_user: AdminUser):
         raise HTTPException(status_code=404, detail="User not found")
     session.delete(user)
     session.commit()
+    remove_user_files(user_id)
     return {"ok": True}
 
 
