@@ -64,7 +64,7 @@ Voir [api/README.md](../api/README.md) pour les commandes, les migrations et le 
 ### Infrastructure et documentation
 
 - [x] Passer le déploiement Ansible sur Podman rootless (base PostgreSQL uniquement).
-- [ ] Écrire la CI de déploiement de l'API et du frontend.
+- [X] Écrire la CI de déploiement de l'API et du frontend.
 - [ ] Vérifier le build et le démarrage complets des conteneurs, puis le déploiement sur le VPS.
 - [x] Mettre à jour le README et les instructions de déploiement.
 - [ ] Trancher la règle « Zero Data Retention » de `CLAUDE.md` : soit l'API cesse de conserver les conversations, soit la règle est reformulée.
