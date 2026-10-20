@@ -1,0 +1,8 @@
+[Unit]
+Description=Update the Vauban stack to its latest published images
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/podman/vauban/vauban-update.sh

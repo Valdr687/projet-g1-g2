@@ -50,18 +50,6 @@
 
 ##### Start services #####
 
-# Images tagged latest are not refreshed by `up` alone
-- name: Pull images
-  ansible.builtin.command:
-    cmd: podman-compose --env-file vauban.env pull
-    chdir: /home/podman/vauban
-  become: true
-  become_user: podman
-  environment:
-    XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
-    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
-  changed_when: true
-
 - name: Start stack
   ansible.builtin.command:
     cmd: podman-compose --env-file vauban.env up -d
@@ -72,6 +60,52 @@
     XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
   changed_when: true
+
+##### Automatic updates #####
+
+# Watchtower-like: a timer pulls the images and recreates the outdated services
+- name: Copy the update script
+  ansible.builtin.copy:
+    src: vauban-update.sh
+    dest: /home/podman/vauban/vauban-update.sh
+    owner: podman
+    group: podman
+    mode: "0750"
+
+- name: Update the stack to the latest images
+  ansible.builtin.command:
+    cmd: /home/podman/vauban/vauban-update.sh
+  become: true
+  become_user: podman
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
+  register: compose_update
+  changed_when: "'Recreating services' in compose_update.stdout"
+
+- name: Copy the update service and timer
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/home/podman/.config/systemd/user/{{ item }}"
+    owner: podman
+    group: podman
+    mode: "0600"
+  loop:
+    - vauban-update.service
+    - vauban-update.timer
+
+- name: Enable the update timer
+  ansible.builtin.systemd_service:
+    name: vauban-update.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+    scope: user
+  become: true
+  become_user: podman
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
 
 - name: Add firewall rules for Vauban stack services
   ansible.builtin.import_role:
