@@ -1,3 +1,17 @@
+# Started with `podman-compose --env-file vauban.env`, so the variables below are
+# read from vauban.env. Images are published by the CI on every GitHub release;
+# set VAUBAN_VERSION in vauban.env to pin a release instead of following latest.
+
+x-api: &api
+  image: ghcr.io/valdr687/projet-g1-g2/api:${VAUBAN_VERSION:-latest}
+  environment:
+    SECRET_KEY: ${SECRET_KEY:?Define SECRET_KEY in vauban.env}
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    ACCOUNT_VALIDATION: ${ACCOUNT_VALIDATION:-true}
+    DEMO_MODE: ${DEMO_MODE:-true}
+    UPLOAD_DIR: /app/uploads
+    MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-20971520}
+
 services:
   db:
     image: docker.io/pgvector/pgvector:pg18
@@ -13,3 +27,44 @@ services:
       timeout: 3s
       retries: 3
     env_file: vauban.env
+
+  migrate:
+    <<: *api
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    restart: always
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/config', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  frontend:
+    image: ghcr.io/valdr687/projet-g1-g2/app:${VAUBAN_VERSION:-latest}
+    restart: always
+    # Reached by the reverse proxy, see the firewall rule in tasks/main.yaml
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  uploads:

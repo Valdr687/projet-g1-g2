@@ -1,8 +1,9 @@
 # Déploiement FastAPI / Vue
 
 Le fichier `compose.yaml` à la racine sert au lancement local de toute l'application.
-Sur le VPS, le rôle Ansible `compose` ne déploie que la base PostgreSQL, avec Podman
-rootless ; l'API et le frontend seront déployés par une future CI. Le rôle ne déploie
+Sur le VPS, le rôle Ansible `compose` déploie la même stack avec Podman rootless, à
+partir des images de l'API et du frontend publiées sur ghcr.io par la CI à chaque
+release GitHub (voir [ansible/roles/compose](../ansible/roles/compose/README.md)). Le rôle ne déploie
 plus PHP, MariaDB ni phpMyAdmin. Le dossier `web/` reste dans le dépôt comme archive.
 
 ## Architecture

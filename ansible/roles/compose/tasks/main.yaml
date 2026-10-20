@@ -26,6 +26,20 @@
     # Keep the existing file so the password is not rotated on every run
     force: false
 
+# Env files created before the API was deployed have no SECRET_KEY
+- name: Check that the env file defines SECRET_KEY
+  ansible.builtin.command:
+    cmd: grep -q '^SECRET_KEY=' /home/podman/vauban/vauban.env
+  register: compose_secret_key
+  changed_when: false
+  failed_when: compose_secret_key.rc > 1
+
+- name: Add a random SECRET_KEY to the env file
+  ansible.builtin.lineinfile:
+    path: /home/podman/vauban/vauban.env
+    line: "SECRET_KEY={{ lookup('password', '/dev/null chars=ascii_letters,digits length=64') }}"
+  when: compose_secret_key.rc == 1
+
 - name: Create the folder for the database
   ansible.builtin.file:
     path: /home/podman/vauban/db
@@ -36,9 +50,10 @@
 
 ##### Start services #####
 
-- name: Start stack
+# Images tagged latest are not refreshed by `up` alone
+- name: Pull images
   ansible.builtin.command:
-    cmd: podman-compose up -d
+    cmd: podman-compose --env-file vauban.env pull
     chdir: /home/podman/vauban
   become: true
   become_user: podman
@@ -47,17 +62,27 @@
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
   changed_when: true
 
-# Kept for the future API/frontend deployment: nothing listens on port 3000 yet
-# - name: Add firewall rules for Vauban stack services
-#   ansible.builtin.import_role:
-#     name: firewall
-#     tasks_from: create_rule.yml
-#   vars:
-#     firewall_rules:
-#       050-equestria:
-#         - rule_name: "Allow traffic from the reverse proxy to port 3000"
-#           chain: INPUT
-#           protocol: tcp
-#           source: 10.12.2.2/32
-#           destination_port: 3000
-#           target: ACCEPT
+- name: Start stack
+  ansible.builtin.command:
+    cmd: podman-compose --env-file vauban.env up -d
+    chdir: /home/podman/vauban
+  become: true
+  become_user: podman
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ podman_user_uid }}/bus"
+  changed_when: true
+
+- name: Add firewall rules for Vauban stack services
+  ansible.builtin.import_role:
+    name: firewall
+    tasks_from: create_rule.yml
+  vars:
+    firewall_rules:
+      050-equestria:
+        - rule_name: "Allow traffic from the reverse proxy to the frontend on port 3000"
+          chain: INPUT
+          protocol: tcp
+          source: 10.12.2.2/32
+          destination_port: 3000
+          target: ACCEPT
