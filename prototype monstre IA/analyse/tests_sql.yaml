@@ -1,0 +1,4 @@
+# Jeu de test du bloc 2 : question → SQL attendu / résultat attendu.
+cas: []
+# - question: "Effectifs du textile en Nouvelle-Aquitaine en 2023"
+#   attendu: {colonnes: [effectifs], lignes: [[2140]]}

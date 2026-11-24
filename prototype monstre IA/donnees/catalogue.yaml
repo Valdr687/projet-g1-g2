@@ -1,0 +1,11 @@
+# Description de chaque table / colonne / unité / piège (bloc 1).
+# catalogue_texte() de BaseReelle le transforme en markdown pour le prompt.
+tables: []
+# Exemple :
+# - nom: emploi_naf_dep
+#   description: Effectifs salariés par division NAF et département
+#   source: INSEE
+#   millesime: "2023"
+#   colonnes:
+#     - {nom: annee, type: INTEGER, description: année}
+#     - {nom: effectifs, type: INTEGER, unite: salariés, piege: "secret statistique → NULL"}

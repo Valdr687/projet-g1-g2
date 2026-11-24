@@ -1,0 +1,25 @@
+# Données et sorties de génération
+travail/
+data/
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Éditeurs / OS
+.idea/
+.DS_Store
+Thumbs.db

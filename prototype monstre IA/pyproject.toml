@@ -1,0 +1,38 @@
+[project]
+name = "rapports-ia"
+version = "0.1.0"
+description = "Assistant IA de rapports industriels (LLM local + DuckDB + RAG + Typst)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2", "duckdb", "pandas", "pyarrow", "pyyaml", "typst"]
+
+[project.optional-dependencies]
+agent = ["openai", "fastapi", "uvicorn[standard]", "python-multipart", "arq"]
+analyse = ["matplotlib"]
+connaissance = ["docling", "qdrant-client", "FlagEmbedding"]
+dev = ["pytest", "ruff", "httpx"]
+
+[tool.uv]
+# Projet « application » : les paquets (contrats, donnees, analyse…) sont importés
+# depuis la racine, pas installés comme une bibliothèque.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["travail", "data", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Idiome FastAPI : Form(...), File(...) en valeur par défaut
+extend-immutable-calls = ["fastapi.Form", "fastapi.File", "fastapi.Depends"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["contrats", "donnees", "analyse", "connaissance", "agent", "api", "assemblage"]

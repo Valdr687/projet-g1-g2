@@ -1,0 +1,5 @@
+# Fins de ligne LF dans le dépôt, quel que soit l'OS
+* text=auto eol=lf
+*.pdf binary
+*.parquet binary
+*.png binary

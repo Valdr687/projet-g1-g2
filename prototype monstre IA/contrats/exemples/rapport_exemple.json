@@ -1,0 +1,125 @@
+{
+  "id": "exemple",
+  "demande": "FICTIF – Diagnostic de la filière textile en Nouvelle-Aquitaine, 2019-2023",
+  "titre": "FICTIF – La filière textile en Nouvelle-Aquitaine",
+  "cadrage": {
+    "secteurs": [
+      { "type": "naf", "code": "13", "libelle": "Fabrication de textiles" },
+      { "type": "naf", "code": "14", "libelle": "Industrie de l'habillement" }
+    ],
+    "territoires": [
+      { "type": "region", "code": "75", "libelle": "Nouvelle-Aquitaine" }
+    ],
+    "periode": [2019, 2023]
+  },
+  "sections": [
+    {
+      "id": "s1",
+      "titre": "Diagnostic",
+      "verrouillee": false,
+      "blocs": [
+        {
+          "type": "paragraphe",
+          "texte": "FICTIF – La filière textile-habillement de Nouvelle-Aquitaine compte 2 140 salariés en 2023, en hausse de 6 % depuis 2019.",
+          "citations": ["q1"],
+          "statut": "brouillon"
+        },
+        {
+          "type": "chiffre_cle",
+          "valeur": "2 140",
+          "libelle": "salariés de la filière en 2023 (FICTIF)",
+          "citation": "q1"
+        },
+        {
+          "type": "graphique",
+          "spec": {
+            "type": "courbe",
+            "resultat_id": "q1",
+            "x": "annee",
+            "y": ["effectifs"],
+            "titre": "Évolution des effectifs de la filière (FICTIF)"
+          },
+          "legende": "Source : FICTIF – emploi NAF × département, 2019-2023.",
+          "fichier": "graphique_1.svg"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "titre": "Poids de la filière par département",
+      "verrouillee": false,
+      "blocs": [
+        {
+          "type": "paragraphe",
+          "texte": "FICTIF – La Haute-Vienne concentre près de la moitié des emplois de la filière, héritage de la ganterie et du cuir.",
+          "citations": ["q2", "x1"],
+          "statut": "a_verifier"
+        },
+        {
+          "type": "tableau",
+          "resultat_id": "q2",
+          "colonnes": ["dep_libelle", "effectifs"],
+          "titre": "Effectifs 2023 par département (FICTIF)"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "titre": "Forces, faiblesses et recommandations",
+      "verrouillee": true,
+      "blocs": [
+        {
+          "type": "paragraphe",
+          "texte": "FICTIF – Les rapports de cabinets soulignent un savoir-faire reconnu mais une difficulté à recruter.",
+          "citations": ["x1", "x2"],
+          "statut": "valide"
+        },
+        {
+          "type": "typst_libre",
+          "code": "#block(fill: luma(235), inset: 8pt, radius: 4pt)[*Recommandation (FICTIF)* : structurer un campus des métiers du textile.]",
+          "description": "Encadré de recommandation"
+        }
+      ]
+    }
+  ],
+  "resultats": {
+    "q1": {
+      "id": "q1",
+      "sql": "SELECT annee, SUM(effectifs) AS effectifs FROM emploi_naf_dep WHERE region_code = '75' AND naf_division IN ('13', '14') GROUP BY annee ORDER BY annee",
+      "colonnes": ["annee", "effectifs"],
+      "lignes": [[2019, 2020], [2020, 2050], [2021, 2080], [2022, 2110], [2023, 2140]],
+      "nb_lignes_total": 5,
+      "tronque": false,
+      "sources": [
+        { "type": "sql", "libelle": "FICTIF – emploi NAF × département", "url": null, "page": null, "millesime": "2023" }
+      ],
+      "chemin_parquet": "travail/exemple/q1.parquet"
+    },
+    "q2": {
+      "id": "q2",
+      "sql": "SELECT dep_libelle, SUM(effectifs) AS effectifs FROM emploi_naf_dep WHERE annee = 2023 AND naf_division IN ('13', '14') GROUP BY dep_libelle ORDER BY effectifs DESC",
+      "colonnes": ["dep_libelle", "effectifs"],
+      "lignes": [["Haute-Vienne", 1010], ["Gironde", 690], ["Pyrénées-Atlantiques", 440]],
+      "nb_lignes_total": 3,
+      "tronque": false,
+      "sources": [
+        { "type": "sql", "libelle": "FICTIF – emploi NAF × département", "url": null, "page": null, "millesime": "2023" }
+      ],
+      "chemin_parquet": "travail/exemple/q2.parquet"
+    }
+  },
+  "extraits": {
+    "x1": {
+      "id": "x1",
+      "texte": "FICTIF – Le Limousin conserve un savoir-faire historique dans le cuir et la ganterie de luxe.",
+      "source": { "type": "rapport_cabinet", "libelle": "FICTIF – Rapport filière cuir 2024", "url": null, "page": 12, "millesime": "2024" },
+      "score": 0.87
+    },
+    "x2": {
+      "id": "x2",
+      "texte": "FICTIF – Les tensions de recrutement sur les métiers de la confection freinent la relocalisation.",
+      "source": { "type": "rapport_cabinet", "libelle": "FICTIF – Étude textile Nouvelle-Aquitaine 2025", "url": null, "page": 4, "millesime": "2025" },
+      "score": 0.79
+    }
+  }
+}

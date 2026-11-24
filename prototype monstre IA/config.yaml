@@ -1,0 +1,11 @@
+modele: gpt-oss:20b                  # ou "factice" pour les tests sans GPU (qwen3.6:35b-a3b à tester)
+ollama_url: http://localhost:11434/v1
+temperature: 0.2
+implementations:
+  base: factice                      # factice | reel
+  analyse: factice
+  connaissance: factice
+  agent: reel                        # reel = Agent (workflow) · factice = AgentFactice (rapport_exemple.json)
+dossier_travail: travail/
+liberte_typst: stricte               # stricte | large (selon le modèle)
+max_essais_sql: 3                    # boucle de correction SQL (étape 3)
