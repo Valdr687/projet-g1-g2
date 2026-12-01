@@ -6,7 +6,7 @@ x-api: &api
   image: ghcr.io/valdr687/projet-g1-g2/api:${VAUBAN_VERSION:-latest}
   environment:
     SECRET_KEY: ${SECRET_KEY:?Define SECRET_KEY in vauban.env}
-    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vauban}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in vauban.env}@db:5432/${POSTGRES_DB:-vauban}
     ACCOUNT_VALIDATION: ${ACCOUNT_VALIDATION:-true}
     DEMO_MODE: ${DEMO_MODE:-true}
     UPLOAD_DIR: /app/uploads
@@ -16,6 +16,10 @@ services:
   db:
     image: docker.io/pgvector/pgvector:pg18
     restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vauban}
+      POSTGRES_USER: ${POSTGRES_USER:-vauban}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in vauban.env}
     # Commented for future reference
     # ports:
     #   - "5432:5432"
@@ -26,7 +30,6 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
-    env_file: vauban.env
 
   migrate:
     <<: *api

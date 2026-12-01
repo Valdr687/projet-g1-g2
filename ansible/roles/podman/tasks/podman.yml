@@ -1,3 +1,4 @@
+---
 - name: Installing podman
   ansible.builtin.apt:
     update_cache: true
@@ -20,35 +21,33 @@
     system: true
     create_home: true
     shell: "/usr/bin/bash"
-  register: podman_user
+  register:
+    podman_user_uid: _task.result.uid
   become: true
-
-- name: Store the podman user UID
-  ansible.builtin.set_fact:
-    podman_user_uid: "{{ podman_user.uid }}"
 
 - name: Add podman user to subuid file
   ansible.builtin.lineinfile:
     path: /etc/subuid
     regexp: "^podman:.*"
-    line: "podman:524288:65536"
+    line: "podman:165536:65536"
     create: true
-    mode: '0644'
+    mode: "0644"
     owner: root
     group: root
   become: true
+  notify: Enable rootless mode for podman
 
 - name: Add podman group to subgid file
   ansible.builtin.lineinfile:
     path: /etc/subgid
     regexp: "^podman:.*"
-    line: "podman:524288:65536"
+    line: "podman:165536:65536"
     create: true
-    mode: '0644'
+    mode: "0644"
     owner: root
     group: root
   become: true
-
+  notify: Enable rootless mode for podman
 
 - name: Enable lingering for podman user
   ansible.builtin.command:
@@ -62,7 +61,7 @@
     state: directory
     owner: podman
     group: podman
-    mode: '0755'
+    mode: "0755"
   become: true
 
 - name: Configure podman log rotation
@@ -71,15 +70,11 @@
     dest: "/home/podman/.config/containers/containers.conf"
     owner: podman
     group: podman
-    mode: '0644'
+    mode: "0644"
   become: true
 
-- name: Enable rootless mode for podman
-  ansible.builtin.command:
-    cmd: podman system migrate
-  become: true
-  become_user: podman
-  changed_when: true
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
 
 - name: Ensure systemd user manager is running for podman
   become: true
@@ -106,7 +101,7 @@
     state: directory
     owner: podman
     group: podman
-    mode: '0755'
+    mode: "0755"
   become: true
 
 - name: Create the service file to configure auto-prune
@@ -133,7 +128,6 @@
     name: podman-image-prune.timer
     state: started
     enabled: true
-    daemon_reload: true
     scope: user
   environment:
     XDG_RUNTIME_DIR: "/run/user/{{ podman_user_uid }}"
