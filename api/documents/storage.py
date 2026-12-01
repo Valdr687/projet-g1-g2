@@ -1,4 +1,5 @@
 """Private local file storage. Paths are derived exclusively from UUIDs."""
+import shutil
 from pathlib import Path
 from uuid import UUID
 
@@ -12,7 +13,4 @@ def file_path(owner_id: UUID, document_id: UUID) -> Path:
 def remove_user_files(owner_id: UUID):
     directory = Path(settings.UPLOAD_DIR) / str(owner_id)
     if directory.exists():
-        for path in directory.iterdir():
-            if path.is_file():
-                path.unlink()
-        directory.rmdir()
+        shutil.rmtree(directory)

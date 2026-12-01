@@ -216,6 +216,11 @@ async def login_for_access_token(
             detail="Incorrect username or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    if user.disabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Inactive user",
+        )
     if not user.validated:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

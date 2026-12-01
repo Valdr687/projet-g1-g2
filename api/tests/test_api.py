@@ -164,3 +164,27 @@ def test_existing_metadata_contract(client, session):
     assert any(item["id"] == document_id for item in client.get("/documents/", headers=headers).json())
     assert client.get(f"/documents/{document_id}/download", headers=headers).status_code == 404
     assert client.delete(f"/documents/{document_id}", headers=headers).status_code == 200
+
+
+def test_disabled_user_login_and_self_disable(client, session):
+    admin = create_admin(session, UserCreate(**profile("admin_one")))
+    headers = login(client, "admin_one")
+    target = create_admin(session, UserCreate(**profile("target_user")))
+    target_tokens = client.post(
+        "/account/login",
+        data={"username": "target_user", "password": "a-secure-password"},
+    ).json()
+
+    # An admin cannot disable their own account
+    assert client.patch(f"/account/users/{admin.id}", headers=headers, json={"disabled": True}).status_code == 400
+
+    # Disabling another user revokes their refresh tokens and blocks login
+    assert client.patch(f"/account/users/{target.id}", headers=headers, json={"disabled": True}).status_code == 200
+    assert client.post(
+        "/account/login",
+        data={"username": "target_user", "password": "a-secure-password"},
+    ).status_code == 403
+    assert client.post(
+        "/account/token/refresh",
+        json={"refresh_token": target_tokens["refresh_token"]},
+    ).status_code == 401

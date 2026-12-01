@@ -19,7 +19,8 @@ async function seConnecter() {
   try {
     await connecter(nomUtilisateur.value.trim(), motDePasse.value)
     // Retour à la page demandée avant la connexion, sinon à l'accueil
-    router.push(route.query.suite || '/')
+    const suite = typeof route.query.suite === 'string' && route.query.suite.startsWith('/') ? route.query.suite : '/'
+    router.push(suite)
   } catch (e) {
     erreur.value = e.message
   } finally {
@@ -30,15 +31,13 @@ async function seConnecter() {
 
 <template>
   <main class="auth-page">
-    <div class="glow"></div>
-
     <section class="auth-carte">
       <Marque />
       <h1 class="auth-titre">Connexion</h1>
       <p v-if="instance.description" class="auth-description">{{ instance.description }}</p>
 
       <!-- Message affiché après une inscription réussie -->
-      <p v-if="route.query.inscrit === 'attente'" class="message-info">
+      <p v-if="route.query.inscrit === 'attente'" role="status" class="message-info">
         Votre compte est créé. Il doit être validé par un administrateur avant votre première connexion.
       </p>
 
@@ -52,7 +51,7 @@ async function seConnecter() {
           <input id="mot-de-passe" v-model="motDePasse" type="password" autocomplete="current-password" required />
         </div>
 
-        <p v-if="erreur" class="erreur-message">{{ erreur }}</p>
+        <p v-if="erreur" role="alert" class="erreur-message">{{ erreur }}</p>
 
         <button type="submit" class="btn-plein" :disabled="enCours">
           {{ enCours ? 'Connexion...' : 'Se connecter' }}

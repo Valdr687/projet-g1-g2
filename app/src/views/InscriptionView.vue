@@ -44,8 +44,6 @@ async function creerCompte() {
 
 <template>
   <main class="auth-page">
-    <div class="glow"></div>
-
     <section class="auth-carte">
       <Marque />
       <h1 class="auth-titre">Créer un compte</h1>
@@ -63,8 +61,8 @@ async function creerCompte() {
         </div>
         <div class="champ">
           <label for="nom-utilisateur">Nom d'utilisateur</label>
-          <input id="nom-utilisateur" v-model="nomUtilisateur" type="text" autocomplete="username" minlength="3" maxlength="32" required />
-          <span class="champ-aide">Entre 3 et 32 caractères. Il sert à vous connecter.</span>
+          <input id="nom-utilisateur" v-model="nomUtilisateur" type="text" autocomplete="username" aria-describedby="aide-username" minlength="3" maxlength="32" required />
+          <span id="aide-username" class="champ-aide">Entre 3 et 32 caractères. Il sert à vous connecter.</span>
         </div>
         <div class="champ">
           <label for="email">Email</label>
@@ -72,11 +70,11 @@ async function creerCompte() {
         </div>
         <div class="champ">
           <label for="mot-de-passe">Mot de passe</label>
-          <input id="mot-de-passe" v-model="motDePasse" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
-          <span class="champ-aide">8 caractères au minimum.</span>
+          <input id="mot-de-passe" v-model="motDePasse" type="password" autocomplete="new-password" aria-describedby="aide-mdp" minlength="8" maxlength="128" required />
+          <span id="aide-mdp" class="champ-aide">8 caractères au minimum.</span>
         </div>
 
-        <p v-if="erreur" class="erreur-message">{{ erreur }}</p>
+        <p v-if="erreur" role="alert" class="erreur-message">{{ erreur }}</p>
 
         <button type="submit" class="btn-plein" :disabled="enCours">
           {{ enCours ? 'Création...' : 'Créer mon compte' }}

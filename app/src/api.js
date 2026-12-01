@@ -27,6 +27,10 @@ const MESSAGES = {
   'Conversation not found': 'Cette recherche est introuvable.',
   'User not found': 'Utilisateur introuvable.',
   'Cannot delete your own account': 'Vous ne pouvez pas supprimer votre propre compte.',
+  'Cannot disable your own account': 'Vous ne pouvez pas désactiver votre propre compte.',
+  'Current password is incorrect': 'Le mot de passe actuel est incorrect.',
+  'File too large': 'Le fichier est trop volumineux (20 Mo maximum).',
+  'Invalid filename': 'Nom de fichier invalide.',
   'Search engine is not connected yet': "Le moteur de recherche n'est pas encore connecté.",
 }
 
@@ -130,14 +134,16 @@ async function lireErreur(reponse) {
 
 // Envoie une requête à l'API et renvoie la réponse brute.
 // options : { methode, corps (objet envoyé en JSON), formulaire (objet envoyé
-// en formulaire), authentifie (true par défaut), signal }
+// en formulaire), fichier (FormData), authentifie (true par défaut), signal }
 async function envoyer(chemin, options = {}) {
-  const { methode = 'GET', corps, formulaire, authentifie = true, signal } = options
+  const { methode = 'GET', corps, formulaire, fichier, authentifie = true, signal } = options
 
   const construire = () => {
     const entetes = {}
     let contenu
-    if (corps !== undefined) {
+    if (fichier !== undefined) {
+      contenu = fichier
+    } else if (corps !== undefined) {
       entetes['Content-Type'] = 'application/json'
       contenu = JSON.stringify(corps)
     } else if (formulaire !== undefined) {
@@ -197,7 +203,12 @@ export async function connecter(nomUtilisateur, motDePasse) {
     authentifie: false,
   })
   enregistrerJetons(jetons)
-  await chargerProfil()
+  try {
+    await chargerProfil()
+  } catch (erreur) {
+    oublierSession()
+    throw erreur
+  }
 }
 
 // Déconnecte l'utilisateur (révoque le jeton de rafraîchissement côté API)
@@ -224,6 +235,30 @@ export async function chargerProfil() {
 
 export function lireQuota() {
   return appeler('/account/quota')
+}
+
+export function changerMotDePasse(motDePasseActuel, nouveauMotDePasse) {
+  return appeler('/account/change-password', {
+    methode: 'POST',
+    corps: {
+      current_password: motDePasseActuel,
+      new_password: nouveauMotDePasse,
+    },
+  })
+}
+
+// ============================================================
+// Documents
+// ============================================================
+
+export function televerserDocument(fichier) {
+  const formulaire = new FormData()
+  formulaire.append('file', fichier)
+  return appeler('/documents/upload', { methode: 'POST', fichier: formulaire })
+}
+
+export function supprimerDocument(id) {
+  return appeler('/documents/' + id, { methode: 'DELETE' })
 }
 
 // ============================================================
@@ -262,10 +297,10 @@ export function supprimerConversation(id) {
 // `gestionnaires` associe un nom d'événement SSE (connexion, etape, prompt_rag,
 // rapport, erreur) à la fonction qui reçoit ses données.
 // La promesse se termine quand le flux est fini.
-export async function suivreRecherche(conversationId, contenu, gestionnaires, signal) {
+export async function suivreRecherche(conversationId, contenu, gestionnaires, signal, piecesJointesIds = []) {
   const reponse = await envoyer('/conversations/' + conversationId + '/messages/stream', {
     methode: 'POST',
-    corps: { content: contenu },
+    corps: { content: contenu, attachments_ids: piecesJointesIds },
     signal,
   })
 
@@ -276,21 +311,26 @@ export async function suivreRecherche(conversationId, contenu, gestionnaires, si
   const decodeur = new TextDecoder()
   let tampon = ''
 
+  const traiterBloc = (bloc) => {
+    let nom = 'message'
+    let donnees = ''
+    for (const ligne of bloc.split('\n')) {
+      if (ligne.startsWith('event: ')) nom = ligne.slice(7)
+      if (ligne.startsWith('data: ')) donnees += ligne.slice(6)
+    }
+    if (donnees && gestionnaires[nom]) gestionnaires[nom](JSON.parse(donnees))
+  }
+
   while (true) {
     const { done: termine, value: morceau } = await lecteur.read()
-    if (termine) break
-    tampon += decodeur.decode(morceau, { stream: true })
+    tampon += (termine ? decodeur.decode() : decodeur.decode(morceau, { stream: true })).replace(/\r\n/g, '\n')
 
     const blocs = tampon.split('\n\n')
     tampon = blocs.pop() // le dernier bloc est peut-être incomplet
-    for (const bloc of blocs) {
-      let nom = 'message'
-      let donnees = ''
-      for (const ligne of bloc.split('\n')) {
-        if (ligne.startsWith('event: ')) nom = ligne.slice(7)
-        if (ligne.startsWith('data: ')) donnees += ligne.slice(6)
-      }
-      if (donnees && gestionnaires[nom]) gestionnaires[nom](JSON.parse(donnees))
+    for (const bloc of blocs) traiterBloc(bloc)
+    if (termine) {
+      if (tampon.trim()) traiterBloc(tampon)
+      break
     }
   }
 }

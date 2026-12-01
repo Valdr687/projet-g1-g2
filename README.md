@@ -71,8 +71,9 @@ cd api
 uv run pytest -q
 ```
 
-Il n'y a pas de CI pour l'instant : elle sera réécrite pour les tests et le déploiement.
-Les commandes détaillées sont dans [api/README.md](./api/README.md).
+La CI GitHub Actions ([.github/workflows/ci.yaml](./.github/workflows/ci.yaml)) exécute
+les tests API sur SQLite et PostgreSQL, vérifie le build du frontend, et publie les images
+sur GHCR à chaque release. Les commandes détaillées sont dans [api/README.md](./api/README.md).
 
 ## Organisation
 

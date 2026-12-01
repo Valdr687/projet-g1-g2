@@ -16,6 +16,8 @@ import ConnexionView from './views/ConnexionView.vue'
 import InscriptionView from './views/InscriptionView.vue'
 import ProfilView from './views/ProfilView.vue'
 import AdminView from './views/AdminView.vue'
+import FavorisView from './views/FavorisView.vue'
+import AideView from './views/AideView.vue'
 
 const routeur = createRouter({
   history: createWebHashHistory(),
@@ -24,6 +26,8 @@ const routeur = createRouter({
     { path: '/chargement', component: ChargementView },
     { path: '/rapport/:id?', component: RapportView },
     { path: '/historique', component: HistoriqueView },
+    { path: '/favoris', component: FavorisView },
+    { path: '/aide', component: AideView },
     { path: '/profil', component: ProfilView },
     { path: '/admin', component: AdminView, meta: { admin: true } },
     { path: '/connexion', component: ConnexionView, meta: { publique: true } },

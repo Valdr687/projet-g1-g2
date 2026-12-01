@@ -28,6 +28,8 @@ node_modules/
 dist/
 dist-ssr/
 *.tsbuildinfo
+test-results/
+playwright-report/
 
 # -------------------------------------------------------------
 # Base de données & Données locales

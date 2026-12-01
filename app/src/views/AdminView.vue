@@ -4,6 +4,7 @@ import BarreLaterale from '../components/BarreLaterale.vue'
 import Marque from '../components/Marque.vue'
 import { utilisateur, instance } from '../etat.js'
 import {
+  chargerInstance,
   listerUtilisateurs,
   validerUtilisateur,
   modifierUtilisateur,
@@ -41,11 +42,11 @@ const enAttente = computed(() => utilisateurs.value.filter((u) => !u.validated))
 const valides = computed(() => utilisateurs.value.filter((u) => u.validated))
 
 onMounted(async () => {
-  config.nom = instance.nom
-  config.description = instance.description
-  config.icone = instance.icone
-
   await executer(async () => {
+    await chargerInstance()
+    config.nom = instance.nom
+    config.description = instance.description
+    config.icone = instance.icone
     utilisateurs.value = await listerUtilisateurs()
     const planActuel = await lirePlanQuota()
     plan.limite = planActuel.limit
@@ -147,8 +148,8 @@ function enregistrerConfig() {
 
         <hr style="border: none; border-top: 1px solid var(--border-1); margin: 32px 0;" />
 
-        <p v-if="erreur" class="erreur-message" style="margin-bottom: 24px;">{{ erreur }}</p>
-        <p v-if="succes" class="message-info">{{ succes }}</p>
+        <p v-if="erreur" role="alert" class="erreur-message" style="margin-bottom: 24px;">{{ erreur }}</p>
+        <p v-if="succes" role="status" class="message-info">{{ succes }}</p>
 
         <!-- Comptes en attente de validation -->
         <section v-if="enAttente.length" class="card">
@@ -183,7 +184,7 @@ function enregistrerConfig() {
               <button class="btn-action" @click="remettreQuotaAZero(compte)">Remettre le quota à zéro</button>
               <button v-if="!estAdministrateur(compte)" class="btn-action" @click="rendreAdministrateur(compte)">Rendre administrateur</button>
               <!-- On ne peut ni se désactiver ni se supprimer soi-même -->
-              <template v-if="compte.id !== utilisateur.id">
+              <template v-if="utilisateur && compte.id !== utilisateur.id">
                 <button class="btn-action" @click="basculerActivation(compte)">
                   {{ compte.disabled ? 'Réactiver' : 'Désactiver' }}
                 </button>

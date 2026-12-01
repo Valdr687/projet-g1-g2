@@ -41,17 +41,29 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.2;
 }
 
-/* Petite lueur bleue décorative */
-.glow {
-  position: fixed;
-  top: -150px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60vw;
-  height: 300px;
-  background: var(--accent-glow);
-  filter: blur(120px);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
+/* Anneau de focus visible au clavier */
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Texte masqué visuellement mais accessible aux lecteurs d'écran */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

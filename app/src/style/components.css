@@ -6,39 +6,41 @@
 .btn-icon {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   color: var(--text-3);
+  border: 1px solid transparent;
 }
 
 .btn-icon img {
-  width: 20px;
-  height: 20px;
-  opacity: 0.6;
+  width: 18px;
+  height: 18px;
+  opacity: 0.65;
   filter: invert(1);
-  transition: opacity 0.2s ease;
+  transition: opacity var(--dur-fast) var(--ease);
 }
 
-.btn-icon:hover {
+.btn-icon:hover:not(:disabled) {
   background: var(--bg-3);
   color: var(--text-1);
 }
 
-.btn-icon:hover img {
+.btn-icon:hover:not(:disabled) img {
   opacity: 1;
 }
 
 .btn-icon.active {
   background: var(--bg-3);
+  border-color: var(--border-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: var(--accent);
 }
 
 .btn-icon.active img {
   opacity: 1;
-  filter: drop-shadow(0 0 8px var(--accent-glow));
 }
 
 /* Avatar utilisateur */
@@ -62,11 +64,11 @@
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-2);
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
 .btn-ghost img {
@@ -76,23 +78,36 @@
   filter: invert(1);
 }
 
-.btn-ghost:hover {
+.btn-ghost:hover:not(:disabled) {
   background: var(--bg-2);
   color: var(--text-1);
 }
 
-.btn-ghost:hover img {
+.btn-ghost:hover:not(:disabled) img {
   opacity: 1;
+}
+
+.btn-ghost.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.btn-ghost.active img {
+  opacity: 1;
+}
+
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 /* --- Champ de recherche principal (Hero) --- */
 .search-form {
   background: var(--bg-1);
   border: 1px solid var(--border-2);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 16px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-  transition: border-color 0.2s ease;
+  transition: border-color var(--dur-fast) var(--ease);
 }
 
 .search-form:focus-within {
@@ -103,8 +118,11 @@
   width: 100%;
   min-height: 48px;
   resize: none;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--text-1);
+}
+
+.search-input:focus-visible {
   outline: none;
 }
 
@@ -122,12 +140,12 @@
 .btn-primary {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--text-1);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
 .btn-primary img {
@@ -135,20 +153,24 @@
   height: 16px;
 }
 
-.btn-primary:hover {
-  transform: scale(1.05);
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 /* --- Pastilles (Chips) --- */
 .chip {
   display: inline-flex;
   padding: 8px 16px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--bg-2);
   border: 1px solid var(--border-1);
   font-size: 13px;
   color: var(--text-2);
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   white-space: nowrap;
 }
 
@@ -160,19 +182,17 @@
 
 /* --- Titres et métadonnées --- */
 .text-eyebrow {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-size: 13px;
   color: var(--text-3);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .title-large {
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-1);
   margin-bottom: 16px;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
 }
 
 .meta-info {
@@ -193,6 +213,7 @@
 
 .font-mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- Cartes (Résultats) --- */
@@ -220,12 +241,13 @@
   font-size: 12px;
   color: var(--accent);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   margin-bottom: 4px;
 }
 
 .card-title {
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-1);
 }
 
@@ -239,11 +261,12 @@
 
 .card-meta dt {
   color: var(--text-4);
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .card-meta dd {
   color: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .card-desc {
@@ -412,7 +435,7 @@
 
 /* --- Message d'erreur (page accueil) --- */
 .erreur-message {
-  color: #e57373;
+  color: var(--danger);
   font-size: 13px;
   margin-top: 8px;
   padding: 0 4px;
@@ -431,11 +454,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 1px;
   margin-bottom: 16px;
 }
 
@@ -488,11 +509,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 1px;
   margin-bottom: 16px;
 }
 
@@ -551,8 +570,7 @@ button.avatar.active {
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   color: var(--text-1);
-  outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color var(--dur-fast) var(--ease);
 }
 
 .champ input:focus {
@@ -580,22 +598,26 @@ button.avatar.active {
 /* --- Bouton principal avec texte --- */
 .btn-plein {
   width: 100%;
-  padding: 11px 20px;
+  padding: 10px 20px;
   margin-top: 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--text-1);
   color: var(--bg-0);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
 .btn-plein.etroit {
   width: auto;
 }
 
-.btn-plein:hover {
+.btn-plein:hover:not(:disabled) {
   opacity: 0.9;
+}
+
+.btn-plein:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn-plein:disabled {
@@ -606,24 +628,24 @@ button.avatar.active {
 /* --- Petit bouton d'action (listes de l'administration) --- */
 .btn-action {
   padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-2);
   font-size: 12px;
   font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
-.btn-action:hover {
+.btn-action:hover:not(:disabled) {
   background: var(--bg-3);
   border-color: var(--border-3);
   color: var(--text-1);
 }
 
-.btn-action.danger:hover {
-  border-color: #e57373;
-  color: #e57373;
+.btn-action.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 /* --- Messages --- */
@@ -792,4 +814,122 @@ button.avatar.active {
 .history-supprimer img {
   width: 16px;
   height: 16px;
+}
+
+/* --- Pièces jointes (page accueil) --- */
+.attachments-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.attachment-chip img {
+  width: 13px;
+  height: 13px;
+  opacity: 0.6;
+  filter: invert(1);
+}
+
+.attachment-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-size {
+  color: var(--text-4);
+  font-family: var(--font-mono);
+}
+
+.attachment-remove {
+  color: var(--text-3);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.attachment-remove:hover {
+  color: #e57373;
+}
+
+/* --- Panneau de filtres (page accueil) --- */
+.filters-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-1);
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.filters-grid .champ {
+  margin-bottom: 8px;
+}
+
+.filters-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 680px) {
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Vue grille des résultats (page rapport) --- */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.results-grid .card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.results-grid .sources-box {
+  margin-top: auto;
+}
+
+@media (max-width: 720px) {
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Liste d'étapes (page aide) --- */
+.help-list {
+  padding-left: 20px;
+  color: var(--text-2);
+  line-height: 1.8;
+}
+
+.help-list li {
+  margin-bottom: 6px;
+}
+
+.help-list strong {
+  color: var(--text-1);
 }

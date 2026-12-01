@@ -40,7 +40,7 @@
   background: var(--text-1);
   border-radius: 4px;
   transform: rotate(45deg);
-  transition: transform 0.2s ease;
+  transition: transform var(--dur-mid) var(--ease);
 }
 
 .logo-diamond:hover {

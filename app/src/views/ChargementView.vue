@@ -3,7 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import BarreLaterale from '../components/BarreLaterale.vue'
 import Marque from '../components/Marque.vue'
-import { requete, rapport } from '../etat.js'
+import { requete, rapport, piecesJointes } from '../etat.js'
 import { ErreurApi, creerConversation, supprimerConversation, suivreRecherche } from '../api.js'
 
 const router = useRouter()
@@ -93,10 +93,12 @@ onMounted(async () => {
 
   controleur = new AbortController()
   let conversation = null
+  const piecesJointesIds = piecesJointes.value.map((doc) => doc.id)
   try {
     // Chaque recherche a sa propre conversation côté API
     conversation = await creerConversation()
-    await suivreRecherche(conversation.id, requete.value, gestionnaires, controleur.signal)
+    await suivreRecherche(conversation.id, requete.value, gestionnaires, controleur.signal, piecesJointesIds)
+    piecesJointes.value = []
 
     // Le flux s'est terminé sans rapport ni message d'erreur
     if (!rapport.value && !erreurMessage.value) {
@@ -145,7 +147,7 @@ onUnmounted(() => {
           <div class="text-eyebrow">Requête en cours</div>
           <h1 class="title-large">{{ requete }}</h1>
           <div class="meta-info">
-            <span>Modèle <i>vauban-rag-v1</i></span>
+            <span>Modèle <span class="font-mono">vauban-rag-v1</span></span>
             <span class="meta-dot"></span>
             <span class="font-mono" style="color: var(--accent);">{{ tempsEcoule }}</span>
           </div>
@@ -154,7 +156,7 @@ onUnmounted(() => {
         <hr style="border: none; border-top: 1px solid var(--border-1); margin: 32px 0;" />
 
         <!-- Message d'erreur (si le backend renvoie une erreur) -->
-        <p v-if="erreurMessage" class="erreur-message" style="font-size: 15px; margin-bottom: 24px;">
+        <p v-if="erreurMessage" role="alert" class="erreur-message" style="font-size: 15px; margin-bottom: 24px;">
           {{ erreurMessage }}
           <a href="#" @click.prevent="router.push('/')" style="color: var(--accent);">Revenir à l'accueil</a>
         </p>
@@ -207,7 +209,7 @@ onUnmounted(() => {
         <!-- Section 3 : Template du prompt RAG (apparaît après l'étape 3) -->
         <div v-if="afficherPromptRAG" class="rag-prompt-box">
           <div class="rag-prompt-titre">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="16 18 22 12 16 6"></polyline>
               <polyline points="8 6 2 12 8 18"></polyline>
             </svg>

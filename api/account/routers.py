@@ -19,7 +19,7 @@ from database.db import SessionDep
 from documents.storage import remove_user_files
 
 # Security
-from service.security import get_password_hash, CurrentUser, AdminUser
+from service.security import get_password_hash, revoke_user_refresh_tokens, CurrentUser, AdminUser
 
 router = APIRouter()
 
@@ -94,6 +94,8 @@ def update_user(
     if not user_db:
         raise HTTPException(status_code=404, detail="User not found")
     user_data = user.model_dump(exclude_unset=True)
+    if user_id == current_user.id and user_data.get("disabled") is True:
+        raise HTTPException(status_code=400, detail="Cannot disable your own account")
     user_db.sqlmodel_update(user_data)
     try:
         session.add(user_db)
@@ -102,6 +104,8 @@ def update_user(
     except IntegrityError:
         session.rollback()
         raise HTTPException(status_code=409, detail="Username or email already exists")
+    if user_data.get("disabled") is True:
+        revoke_user_refresh_tokens(session, user_id)
     return user_db
 
 

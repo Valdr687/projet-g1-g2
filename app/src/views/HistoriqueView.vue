@@ -85,15 +85,17 @@ async function toutEffacer() {
       <header class="topbar">
         <Marque />
         <div class="topbar-actions">
-          <div style="position: relative;">
+          <search style="position: relative;">
+            <label for="filtre-historique" class="visually-hidden">Filtrer l'historique</label>
             <img src="/icons/search.svg" alt="" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); opacity: 0.5; width: 14px; filter: invert(1);" />
             <input
+              id="filtre-historique"
               v-model="filtre"
-              type="text"
-              placeholder="Filtrer l'historique..."
-              style="background: var(--bg-2); border: 1px solid var(--border-1); border-radius: 999px; padding: 8px 16px 8px 40px; color: var(--text-1); outline: none; width: 240px; font-size: 13px;"
+              type="search"
+              placeholder="Filtrer l'historique"
+              style="background: var(--bg-2); border: 1px solid var(--border-1); border-radius: var(--radius-sm); padding: 8px 16px 8px 40px; color: var(--text-1); width: 240px; font-size: 13px;"
             />
-          </div>
+          </search>
           <button v-if="conversations.length" class="btn-ghost" @click="toutEffacer" @blur="confirmationEffacement = false">
             <img src="/icons/trash.svg" alt="" />
             {{ confirmationEffacement ? 'Confirmer la suppression' : 'Tout effacer' }}
