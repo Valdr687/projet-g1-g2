@@ -1,0 +1,145 @@
+# Checks the Vauban API (api/) and the Vue front (app/) on every push to main and
+# pull request, and publishes both images to ghcr.io on every GitHub release:
+#
+#   ghcr.io/<owner>/<repo>/api:<version>, :<major>.<minor>, :latest
+#   ghcr.io/<owner>/<repo>/app:<version>, :<major>.<minor>, :latest
+#
+# Prereleases get only their exact version tag, never latest.
+#
+# Actions are pinned to a commit SHA; the comment gives the version it matches.
+# Tool versions follow the Dockerfiles (Python 3.13 + uv 0.13.1, Node 24 + pnpm 10.20.0).
+# The API tests run against SQLite and against the PostgreSQL image of compose.yaml.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API tests (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - database: sqlite
+            url: ""
+          - database: postgresql
+            url: postgresql+psycopg://vauban_test:vauban_test@localhost:5432/vauban_test
+    services:
+      # Started for both entries; the SQLite run simply ignores it
+      postgres:
+        image: docker.io/pgvector/pgvector:pg18
+        env:
+          POSTGRES_DB: vauban_test
+          POSTGRES_USER: vauban_test
+          POSTGRES_PASSWORD: vauban_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vauban_test -d vauban_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # uv fetches the Python version .python-version requires
+      - run: pipx install uv==0.13.1
+
+      - run: uv sync --locked
+
+      # conftest.py falls back to a temporary SQLite file when TEST_DATABASE_URL is unset
+      # (an empty value would be taken as the URL, hence the conditional export)
+      - run: |
+          if [ -n "$MATRIX_URL" ]; then export TEST_DATABASE_URL="$MATRIX_URL"; fi
+          uv run pytest -q
+        env:
+          MATRIX_URL: ${{ matrix.url }}
+
+  app:
+    name: Front build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - run: npm install --global pnpm@10.20.0
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build
+
+  publish:
+    name: Publish (${{ matrix.component }})
+    if: github.event_name == 'release'
+    needs: [api, app]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [api, app]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/${{ github.repository }}/${{ matrix.component }}
+          flavor: |
+            latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.component }}
+          file: ${{ matrix.component }}/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: true
+          sbom: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}

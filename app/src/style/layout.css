@@ -1,0 +1,124 @@
+/* ============================================================
+   LAYOUT - Structure globale (Sidebar, Topbar, Main)
+   ============================================================ */
+
+/* Conteneur principal */
+.app-container {
+  display: flex;
+  height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* Barre latérale (Sidebar) */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-1);
+  border-right: 1px solid var(--border-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0;
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.sidebar-nav.bottom {
+  margin-top: auto;
+}
+
+/* Logo Vauban (losange) */
+.logo-diamond {
+  width: 24px;
+  height: 24px;
+  background: var(--text-1);
+  border-radius: 4px;
+  transform: rotate(45deg);
+  transition: transform var(--dur-mid) var(--ease);
+}
+
+.logo-diamond:hover {
+  transform: rotate(135deg);
+}
+
+/* Zone de contenu principale */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: transparent;
+}
+
+.brand {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+  letter-spacing: 0.5px;
+}
+
+.brand span {
+  opacity: 0.7;
+}
+
+/* Actions de la topbar (boutons droite) */
+.topbar-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Conteneur central pour les pages (Rapport, Loading, Historique) */
+.page-container {
+  width: 100%;
+  max-width: var(--maxw-content);
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+/* Responsive: cacher ou modifier la sidebar sur mobile */
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: 60px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-1);
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    margin-top: 0;
+  }
+
+  .sidebar-nav.bottom {
+    display: none; /* Cacher le menu bas sur mobile pour simplifier */
+  }
+
+  .topbar {
+    padding: 16px 20px;
+  }
+}

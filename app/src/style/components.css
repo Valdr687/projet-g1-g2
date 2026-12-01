@@ -1,0 +1,935 @@
+/* ============================================================
+   COMPONENTS - Boutons, Cartes, Formulaires, etc.
+   ============================================================ */
+
+/* --- Boutons icônes --- */
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  color: var(--text-3);
+  border: 1px solid transparent;
+}
+
+.btn-icon img {
+  width: 18px;
+  height: 18px;
+  opacity: 0.65;
+  filter: invert(1);
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.btn-icon:hover:not(:disabled) {
+  background: var(--bg-3);
+  color: var(--text-1);
+}
+
+.btn-icon:hover:not(:disabled) img {
+  opacity: 1;
+}
+
+.btn-icon.active {
+  background: var(--bg-3);
+  border-color: var(--border-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--accent);
+}
+
+.btn-icon.active img {
+  opacity: 1;
+}
+
+/* Avatar utilisateur */
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--bg-4), var(--bg-2));
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 13px;
+  border: 1px solid var(--border-2);
+}
+
+/* --- Boutons fantômes (texte + icône) --- */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.btn-ghost img {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+  filter: invert(1);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-2);
+  color: var(--text-1);
+}
+
+.btn-ghost:hover:not(:disabled) img {
+  opacity: 1;
+}
+
+.btn-ghost.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.btn-ghost.active img {
+  opacity: 1;
+}
+
+.btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- Champ de recherche principal (Hero) --- */
+.search-form {
+  background: var(--bg-1);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.search-form:focus-within {
+  border-color: var(--border-3);
+}
+
+.search-input {
+  width: 100%;
+  min-height: 48px;
+  resize: none;
+  font-size: 15px;
+  color: var(--text-1);
+}
+
+.search-input:focus-visible {
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--text-4);
+}
+
+.search-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.btn-primary {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--text-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.btn-primary img {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* --- Pastilles (Chips) --- */
+.chip {
+  display: inline-flex;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--border-1);
+  font-size: 13px;
+  color: var(--text-2);
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--bg-3);
+  border-color: var(--border-3);
+  color: var(--text-1);
+}
+
+/* --- Titres et métadonnées --- */
+.text-eyebrow {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+
+.title-large {
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--text-1);
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.meta-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-3);
+  flex-wrap: wrap;
+}
+
+.meta-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--border-3);
+  border-radius: 50%;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Cartes (Résultats) --- */
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: border-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--border-3);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.card-rank {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.card-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.card-meta dt {
+  color: var(--text-4);
+  margin-bottom: 4px;
+}
+
+.card-meta dd {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-desc {
+  color: var(--text-2);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* --- Sources --- */
+.sources-box {
+  background: var(--bg-2);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.sources-title {
+  font-size: 12px;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sources-title img {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+  filter: invert(1);
+}
+
+.sources-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.source-pill:hover {
+  background: var(--bg-4);
+  color: var(--text-1);
+}
+
+.source-num {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.source-domain {
+  color: var(--text-4);
+}
+
+/* --- Squelettes (Loading) --- */
+.skeleton-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+
+.skeleton-line {
+  height: 12px;
+  background: var(--bg-3);
+  border-radius: 4px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+  animation: shimmer 1.6s linear infinite;
+}
+
+.skeleton-line.h-title { height: 24px; margin-bottom: 20px; }
+.skeleton-line.w-30 { width: 30%; }
+.skeleton-line.w-50 { width: 50%; }
+.skeleton-line.w-80 { width: 80%; }
+.skeleton-line.w-90 { width: 90%; }
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* --- Historique --- */
+.history-group {
+  margin-bottom: 40px;
+}
+
+.history-group-title {
+  font-size: 14px;
+  color: var(--text-3);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s ease;
+  gap: 16px;
+}
+
+.history-item:hover {
+  background: var(--bg-2);
+}
+
+.history-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--bg-2);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-icon img {
+  width: 16px;
+  height: 16px;
+  opacity: 0.6;
+  filter: invert(1);
+}
+
+.history-text {
+  flex: 1;
+  color: var(--text-1);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-count, .history-time {
+  color: var(--text-4);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .history-item {
+    flex-wrap: wrap;
+  }
+  .history-count, .history-time {
+    width: 50%;
+  }
+}
+
+/* --- Message d'erreur (page accueil) --- */
+.erreur-message {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+/* --- Bloc connexion BDD (page chargement) --- */
+.connexion-box {
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 32px;
+}
+
+.connexion-titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
+  margin-bottom: 16px;
+}
+
+.connexion-titre img {
+  width: 14px;
+  height: 14px;
+  opacity: 0.5;
+  filter: invert(1);
+}
+
+.connexion-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.connexion-cle {
+  color: var(--text-4);
+  width: 70px;
+  flex-shrink: 0;
+}
+
+.connexion-val {
+  color: var(--text-2);
+  flex: 1;
+}
+
+.connexion-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+}
+
+/* --- Panel prompt RAG (page chargement) --- */
+.rag-prompt-box {
+  background: var(--bg-0);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-top: 32px;
+}
+
+.rag-prompt-titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.rag-prompt-contenu {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* --- Icône de l'instance (à côté du nom, dans la topbar) --- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icone {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* --- Avatar cliquable (accès au profil) --- */
+button.avatar {
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+button.avatar:hover,
+button.avatar.active {
+  border-color: var(--accent);
+}
+
+/* --- Champs de formulaire --- */
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.champ label {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.champ input {
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--text-1);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.champ input:focus {
+  border-color: var(--accent);
+}
+
+.champ-aide {
+  font-size: 12px;
+  color: var(--text-4);
+}
+
+/* Deux champs côte à côte */
+.champ-ligne {
+  display: flex;
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .champ-ligne {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* --- Bouton principal avec texte --- */
+.btn-plein {
+  width: 100%;
+  padding: 10px 20px;
+  margin-top: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--text-1);
+  color: var(--bg-0);
+  font-weight: 500;
+  font-size: 14px;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.btn-plein.etroit {
+  width: auto;
+}
+
+.btn-plein:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-plein:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-plein:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- Petit bouton d'action (listes de l'administration) --- */
+.btn-action {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.btn-action:hover:not(:disabled) {
+  background: var(--bg-3);
+  border-color: var(--border-3);
+  color: var(--text-1);
+}
+
+.btn-action.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* --- Messages --- */
+.message-info {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  padding: 10px 14px;
+  margin-bottom: 24px;
+}
+
+.message-vide {
+  color: var(--text-3);
+  text-align: center;
+  margin-top: 60px;
+}
+
+/* --- Badge (rôle, état d'un compte) --- */
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  margin-left: 6px;
+}
+
+.badge.gris {
+  color: var(--text-3);
+  background: var(--bg-3);
+}
+
+/* --- Sections des pages profil et administration --- */
+.section-titre {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.section-aide {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-bottom: 16px;
+}
+
+/* --- Jauge de quota --- */
+.jauge-chiffres {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--text-3);
+}
+
+.jauge-valeur {
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.jauge {
+  height: 8px;
+  background: var(--bg-3);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.jauge-barre {
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+}
+
+.jauge-barre.pleine {
+  background: #e57373;
+}
+
+/* --- Historique de consommation (une barre par jour) --- */
+.histogramme-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.histogramme-jour {
+  width: 70px;
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+
+.histogramme-piste {
+  flex: 1;
+  height: 8px;
+}
+
+.histogramme-barre {
+  height: 100%;
+  min-width: 4px;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}
+
+.histogramme-valeur {
+  width: 32px;
+  text-align: right;
+  color: var(--text-2);
+}
+
+/* --- Ligne d'un compte (administration) --- */
+.ligne-compte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-1);
+}
+
+.ligne-compte-nom {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.ligne-compte-detail {
+  font-size: 13px;
+  color: var(--text-4);
+}
+
+.ligne-compte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .ligne-compte {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ligne-compte-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* --- Bouton de suppression d'une ligne de l'historique --- */
+.history-supprimer {
+  width: 32px;
+  height: 32px;
+  opacity: 0;
+}
+
+.history-item:hover .history-supprimer,
+.history-supprimer:focus {
+  opacity: 1;
+}
+
+.history-supprimer img {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- Pièces jointes (page accueil) --- */
+.attachments-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.attachment-chip img {
+  width: 13px;
+  height: 13px;
+  opacity: 0.6;
+  filter: invert(1);
+}
+
+.attachment-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-size {
+  color: var(--text-4);
+  font-family: var(--font-mono);
+}
+
+.attachment-remove {
+  color: var(--text-3);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.attachment-remove:hover {
+  color: #e57373;
+}
+
+/* --- Panneau de filtres (page accueil) --- */
+.filters-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-1);
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.filters-grid .champ {
+  margin-bottom: 8px;
+}
+
+.filters-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 680px) {
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Vue grille des résultats (page rapport) --- */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.results-grid .card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.results-grid .sources-box {
+  margin-top: auto;
+}
+
+@media (max-width: 720px) {
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Liste d'étapes (page aide) --- */
+.help-list {
+  padding-left: 20px;
+  color: var(--text-2);
+  line-height: 1.8;
+}
+
+.help-list li {
+  margin-bottom: 6px;
+}
+
+.help-list strong {
+  color: var(--text-1);
+}
